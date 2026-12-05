@@ -34,10 +34,7 @@ Prerequisites: JDK 17+ and Node 18+.
 ```bash
 # 1. Backend (port 8080)
 cd backend
-export AZURE_OPENAI_ENDPOINT=https://<your-resource>.openai.azure.com
-export AZURE_OPENAI_API_KEY=<your-key>
-export AZURE_OPENAI_DEPLOYMENT=gpt-5-mini      # your deployment name
-export USDA_API_KEY=<optional>
+cp .env.example .env     # then fill in your keys; .env is git-ignored
 ./mvnw spring-boot:run
 
 # 2. Frontend (port 5173, proxies /api to 8080)
@@ -45,6 +42,8 @@ cd frontend
 npm install
 npm run dev
 ```
+
+Exported environment variables override values in `backend/.env`.
 
 Open http://localhost:5173 and allow camera access.
 
