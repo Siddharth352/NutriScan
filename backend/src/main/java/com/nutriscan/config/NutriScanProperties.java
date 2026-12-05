@@ -9,7 +9,7 @@ public record NutriScanProperties(
         AzureOpenAi azureOpenai,
         Usda usda
 ) {
-    public record AzureOpenAi(String endpoint, String apiKey, String deployment, String apiVersion) {
+    public record AzureOpenAi(String endpoint, String apiKey, String deployment, String reasoningEffort) {
         public boolean isConfigured() {
             return endpoint != null && !endpoint.isBlank() && apiKey != null && !apiKey.isBlank();
         }

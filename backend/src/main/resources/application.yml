@@ -16,8 +16,10 @@ nutriscan:
   azure-openai:
     endpoint: ${AZURE_OPENAI_ENDPOINT:}
     api-key: ${AZURE_OPENAI_API_KEY:}
-    deployment: ${AZURE_OPENAI_DEPLOYMENT:gpt-4o}
-    api-version: ${AZURE_OPENAI_API_VERSION:2024-10-21}
+    # Deployment name of a vision-capable GPT-5 family model, e.g. gpt-5-mini or gpt-5.1
+    deployment: ${AZURE_OPENAI_DEPLOYMENT:gpt-5-mini}
+    # low works on all GPT-5 models; gpt-5-mini also accepts minimal (fastest)
+    reasoning-effort: ${AZURE_OPENAI_REASONING_EFFORT:low}
   usda:
     # Optional: free key from https://fdc.nal.usda.gov/api-key-signup.html
     api-key: ${USDA_API_KEY:}

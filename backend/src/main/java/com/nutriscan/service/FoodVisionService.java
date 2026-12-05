@@ -62,6 +62,7 @@ public class FoodVisionService {
 
         String dataUrl = "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(image);
         Map<String, Object> body = Map.of(
+                "model", config.deployment(),
                 "messages", List.of(
                         Map.of("role", "system", "content", buildSystemPrompt()),
                         Map.of("role", "user", "content", List.of(
@@ -70,13 +71,12 @@ public class FoodVisionService {
                         ))
                 ),
                 "response_format", Map.of("type", "json_object"),
-                "temperature", 0.2,
-                "max_tokens", 1200
+                "reasoning_effort", config.reasoningEffort(),
+                // Reasoning models count hidden reasoning tokens against this limit, so leave headroom
+                "max_completion_tokens", 4000
         );
 
-        String url = trimTrailingSlash(config.endpoint())
-                + "/openai/deployments/" + config.deployment()
-                + "/chat/completions?api-version=" + config.apiVersion();
+        String url = trimTrailingSlash(config.endpoint()) + "/openai/v1/chat/completions";
 
         try {
             JsonNode response = restClient.post()
