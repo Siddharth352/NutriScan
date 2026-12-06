@@ -2,6 +2,7 @@ package com.nutriscan.service;
 
 import com.nutriscan.config.NutriScanProperties;
 import com.nutriscan.model.FoodIdentification;
+import com.nutriscan.model.HealthierSwaps;
 import com.nutriscan.model.NutrientType;
 import com.nutriscan.model.ScanResult;
 import org.slf4j.Logger;
@@ -81,7 +82,8 @@ public class ScanService {
                 List.of("Keeps you full", "Low calorie", "Pre-workout fuel"),
                 "Eat the skin — that's where the fiber is.",
                 "1-2 medium apples (180-360 g)",
-                "Natural sugars add up; mix with other fruits"
+                "Natural sugars add up; mix with other fruits",
+                new HealthierSwaps("Greek yogurt with apple: 10x protein", "Pear: 2x the fibre", "Kiwi: 20x vitamin C")
         );
     }
 }

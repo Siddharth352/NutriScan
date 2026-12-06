@@ -7,6 +7,8 @@ public record NutriScanProperties(
         boolean demoMode,
         String corsAllowedOrigins,
         int rateLimitPerMinute,
+        int rateLimitPerDay,
+        int globalDailyScanLimit,
         AzureOpenAi azureOpenai,
         Usda usda
 ) {

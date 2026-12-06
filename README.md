@@ -63,6 +63,8 @@ Open http://localhost:5173 and allow camera access.
 | `DEMO_MODE` | | `false` | Returns canned data without calling Azure |
 | `CORS_ALLOWED_ORIGINS` | | `http://localhost:5173` | Comma-separated |
 | `RATE_LIMIT_PER_MINUTE` | | `10` | Max scans per client IP per minute (`0` = off) |
+| `RATE_LIMIT_PER_DAY` | | `100` | Max scans per client IP per day (`0` = off) |
+| `GLOBAL_DAILY_SCAN_LIMIT` | | `2000` | Max scans per day across all users, a cost guard (`0` = off) |
 | `APPLICATIONINSIGHTS_CONNECTION_STRING` | | | Turns on Application Insights monitoring |
 | `PORT` | | `8080` | |
 

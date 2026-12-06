@@ -49,6 +49,7 @@ public class NutritionCalculator {
                 food.healthTip(),
                 food.dailyIntake(),
                 food.dailyIntakeNote(),
+                food.healthierSwaps(),
                 source
         );
     }

@@ -50,9 +50,15 @@ public class FoodVisionService {
               "highlights": ["1-3 fitness tags, max 3 words each, e.g. 'Low calorie', 'Pre-workout fuel'"],
               "healthTip": "one fitness tip, max 10 words",
               "dailyIntake": "recommended amount per day for a healthy adult in everyday units with grams, e.g. '1-2 medium apples (180-360 g)'",
-              "dailyIntakeNote": "why that limit, max 10 words, e.g. 'High in natural sugar; balance with other fruits'"
+              "dailyIntakeNote": "why that limit, max 10 words, e.g. 'High in natural sugar; balance with other fruits'",
+              "healthierSwaps": {
+                "protein": "similar food with more protein and the gain, max 8 words, e.g. 'Greek yogurt: 3x the protein'",
+                "fiber": "similar food with more fibre and the gain, max 8 words, e.g. 'Pear: 2x the fibre'",
+                "vitamins": "similar food richer in vitamins/minerals, name them, max 8 words, e.g. 'Kiwi: 10x vitamin C'"
+              }
             }
             All per100g values are numbers per 100 g of edible portion, using these units: %s.
+            For each healthierSwaps goal use an empty string if this food is already one of the best choices for it.
             If the image is not food, set isFood=false, explain in description, and use 0 / empty values elsewhere.
             For packaged foods, identify the product type generically. Never include markdown.
             """;

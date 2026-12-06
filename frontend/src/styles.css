@@ -154,6 +154,19 @@ footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 24p
 .daily small.note { color: var(--muted); font-weight: 500; margin-top: 2px; }
 .daily strong { font-size: 1.05rem; }
 
+.swap {
+  display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 16px 18px; border-radius: 20px;
+  background: linear-gradient(135deg, #ede9fe, #e0f2fe);
+}
+.swap { display: block; }
+.swap small { display: block; color: #6d28d9; font-weight: 600; margin-bottom: 6px; }
+.swap ul { list-style: none; padding: 0; margin: 0; }
+.swap li { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
+.swap li + li { border-top: 1px solid rgba(109, 40, 217, 0.12); }
+.swap .swap-icon { font-size: 1.4rem; }
+.swap .goal { display: block; color: var(--muted); font-size: 0.8rem; font-weight: 600; }
+.swap strong { font-size: 1rem; }
+
 .tip { margin-top: 14px; color: var(--muted); font-size: 0.9rem; text-align: center; }
 .more { margin-top: 16px; }
 .more summary { cursor: pointer; color: var(--indigo); font-weight: 600; padding: 6px 0; }

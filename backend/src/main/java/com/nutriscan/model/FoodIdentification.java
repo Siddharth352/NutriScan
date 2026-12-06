@@ -16,6 +16,7 @@ public record FoodIdentification(
         List<String> highlights,
         String healthTip,
         String dailyIntake,
-        String dailyIntakeNote
+        String dailyIntakeNote,
+        HealthierSwaps healthierSwaps
 ) {
 }
