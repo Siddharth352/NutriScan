@@ -1,14 +1,48 @@
 import { useState } from 'react';
 
-const MACRO_COLORS = { protein: '#22c55e', carbs: '#3b82f6', fat: '#f59e0b' };
-const HEADLINE = [
-  ['calories', 'Calories'],
-  ['protein', 'Protein'],
-  ['carbohydrates', 'Carbs'],
-  ['fat', 'Fat'],
-  ['fiber', 'Fiber'],
+const MACROS = [
+  ['protein', 'Protein', 'm-protein'],
+  ['carbohydrates', 'Carbs', 'm-carbs'],
+  ['fat', 'Fat', 'm-fat'],
+  ['fiber', 'Fibre', 'm-fiber'],
 ];
-const SOURCE_ICON = { USDA: '✅', AI: '🤖', Demo: '🧪' };
+const RING_COLORS = ['#3b82f6', '#7c3aed', '#f97316'];
+const RADIUS = 70;
+const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
+
+function CalorieRing({ calories, split }) {
+  const parts = [split.proteinPercent, split.carbsPercent, split.fatPercent];
+  const gap = parts.filter((p) => p > 0).length > 1 ? 6 : 0;
+  let offset = 0;
+  return (
+    <div className="ring" title="Calories from protein / carbs / fat">
+      <svg viewBox="0 0 170 170">
+        <circle className="ring-track" cx="85" cy="85" r={RADIUS} />
+        {parts.map((pct, i) => {
+          const len = Math.max(0, (pct / 100) * CIRCUMFERENCE - gap);
+          const arc = (
+            <circle
+              key={i}
+              cx="85"
+              cy="85"
+              r={RADIUS}
+              stroke={RING_COLORS[i]}
+              strokeLinecap="round"
+              strokeDasharray={`${len} ${CIRCUMFERENCE}`}
+              strokeDashoffset={-offset}
+            />
+          );
+          offset += (pct / 100) * CIRCUMFERENCE;
+          return pct > 0 ? arc : null;
+        })}
+      </svg>
+      <div className="ring-label">
+        <strong>{Math.round(calories.amount)}</strong>
+        <span>kcal</span>
+      </div>
+    </div>
+  );
+}
 
 export default function NutritionResult({ result, photo, onReset }) {
   const [basis, setBasis] = useState('serving');
@@ -17,16 +51,17 @@ export default function NutritionResult({ result, photo, onReset }) {
     return (
       <div className="card result center">
         {photo && <img className="thumb" src={photo} alt="Scanned item" />}
-        <h2>🤔 Not food</h2>
-        <button className="primary" onClick={onReset}>📸 Retry</button>
+        <h2>That doesn't look like food</h2>
+        <p className="tip">Try again with the item centred in the frame.</p>
+        <button className="primary" onClick={onReset}>Scan again</button>
       </div>
     );
   }
 
   const nutrients = basis === 'serving' ? result.perServing : result.per100g;
   const byKey = Object.fromEntries(nutrients.map((n) => [n.key, n]));
-  const { proteinPercent, carbsPercent, fatPercent } = result.macroSplit;
-  const sourceIcon = SOURCE_ICON[result.nutritionSource?.split(' ')[0]] ?? '🤖';
+  const highest = nutrients.find((n) => n.label === result.dominantMacro);
+  const alsoRich = result.richestIn.filter((n) => n.label !== result.dominantMacro).map((n) => n.label);
 
   return (
     <div className="card result">
@@ -34,81 +69,67 @@ export default function NutritionResult({ result, photo, onReset }) {
         {photo && <img className="thumb" src={photo} alt="Scanned item" />}
         <div>
           <h2>{result.foodName}</h2>
-          <div className="badges">
-            <span className="badge" title="Match confidence">🎯 {Math.round(result.confidence * 100)}%</span>
-            <span className="badge" title={`Source: ${result.nutritionSource}`}>{sourceIcon}</span>
+          <div className="basis" role="tablist">
+            <button className={basis === 'serving' ? 'active' : ''} onClick={() => setBasis('serving')}>
+              Serving · {result.servingGrams} g
+            </button>
+            <button className={basis === '100g' ? 'active' : ''} onClick={() => setBasis('100g')}>
+              per 100 g
+            </button>
           </div>
         </div>
       </div>
 
-      <div className="toggle" role="tablist">
-        <button className={basis === 'serving' ? 'active' : ''} onClick={() => setBasis('serving')}>
-          🍽️ {result.servingGrams} g
-        </button>
-        <button className={basis === '100g' ? 'active' : ''} onClick={() => setBasis('100g')}>
-          ⚖️ 100 g
-        </button>
-      </div>
+      <CalorieRing calories={byKey.calories} split={result.macroSplit} />
 
-      <div className="headline">
-        {HEADLINE.map(([key, label]) => (
-          <div key={key} className={`stat stat-${key}`}>
-            <div className="stat-value">
-              {byKey[key].amount}
-              <small>{byKey[key].unit}</small>
-            </div>
-            <div className="stat-label">{label}</div>
+      <ul className="macros">
+        {MACROS.map(([key, label, cls]) => {
+          const n = byKey[key];
+          return (
+            <li key={key} className={cls}>
+              <div className="macro-row">
+                <span><i />{label}</span>
+                <span>{n.amount} {n.unit}</span>
+              </div>
+              <div className="bar" title={`${Math.round(n.dailyValuePercent)}% of daily value`}>
+                <div style={{ width: `${Math.min(100, Math.max(3, n.dailyValuePercent))}%` }} />
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+
+      {highest && (
+        <div className="highest">
+          <span className="drop" aria-hidden="true">💧</span>
+          <div>
+            <small>Highest in</small>
+            <strong>{highest.label}</strong>
+            {alsoRich.length > 0 && <small className="also">Also rich in {alsoRich.join(', ')}</small>}
           </div>
-        ))}
-      </div>
+          <span className="amount">{highest.amount} {highest.unit}</span>
+        </div>
+      )}
 
-      <div className="chips">
-        {result.dominantMacro && <span className="chip">🏆 {result.dominantMacro}</span>}
-        {result.richestIn.filter((n) => n.label !== result.dominantMacro).map((n) => (
-          <span key={n.key} className="chip" title={`${n.amount} ${n.unit} · daily value`}>
-            ⭐ {n.label} {Math.round(n.dailyValuePercent)}%
-          </span>
-        ))}
-        {result.highlights.map((h) => <span key={h} className="chip">✨ {h}</span>)}
-      </div>
-
-      <div className="macro-bar" title="Calories from protein / carbs / fat">
-        <div style={{ width: `${proteinPercent}%`, background: MACRO_COLORS.protein }} />
-        <div style={{ width: `${carbsPercent}%`, background: MACRO_COLORS.carbs }} />
-        <div style={{ width: `${fatPercent}%`, background: MACRO_COLORS.fat }} />
-      </div>
-      <div className="macro-legend">
-        <span><i style={{ background: MACRO_COLORS.protein }} />Protein {Math.round(proteinPercent)}%</span>
-        <span><i style={{ background: MACRO_COLORS.carbs }} />Carbs {Math.round(carbsPercent)}%</span>
-        <span><i style={{ background: MACRO_COLORS.fat }} />Fat {Math.round(fatPercent)}%</span>
-      </div>
-
-      {result.healthTip && <div className="tip">💡 {result.healthTip}</div>}
+      {result.healthTip && <p className="tip">{result.healthTip}</p>}
 
       <details className="more">
-        <summary>📊 All nutrients</summary>
+        <summary>All nutrients</summary>
         <ul className="nutrients">
           {nutrients.map((n) => (
             <li key={n.key}>
-              <div className="nutrient-row">
-                <span>{n.label}</span>
-                <span>
-                  {n.amount} {n.unit}
-                  {n.key !== 'calories' && <span className="dv">{n.dailyValuePercent}%</span>}
-                </span>
-              </div>
-              {n.key !== 'calories' && (
-                <div className="dv-bar">
-                  <div style={{ width: `${Math.min(100, n.dailyValuePercent)}%` }} />
-                </div>
-              )}
+              <span>{n.label}</span>
+              <span>
+                {n.amount} {n.unit}
+                {n.key !== 'calories' && <span className="dv">{Math.round(n.dailyValuePercent)}%</span>}
+              </span>
             </li>
           ))}
         </ul>
-        <p className="footnote">% daily value · 2,000 kcal</p>
+        <p className="tip">% daily value · 2,000 kcal diet · {Math.round(result.confidence * 100)}% match · {result.nutritionSource}</p>
       </details>
 
-      <button className="primary" onClick={onReset}>📸 Scan again</button>
+      <button className="primary" onClick={onReset}>Scan again</button>
     </div>
   );
 }

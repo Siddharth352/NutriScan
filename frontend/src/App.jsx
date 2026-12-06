@@ -45,15 +45,24 @@ export default function App() {
   return (
     <div className="app">
       <header>
-        <h1>🥗 NutriScan</h1>
-        <p>📸 → 🍎 → 💪</p>
+        <svg className="logo-mark" viewBox="0 0 34 24" aria-hidden="true">
+          <defs>
+            <linearGradient id="leaf" x1="0" y1="1" x2="1" y2="0">
+              <stop offset="0" stopColor="#38bdf8" />
+              <stop offset="1" stopColor="#34d399" />
+            </linearGradient>
+          </defs>
+          <path d="M6 22C6 10 14 3 30 2c0 14-8 20-20 20" fill="url(#leaf)" />
+          <path d="M6 22 20 10" stroke="#fff" strokeWidth="1.6" strokeLinecap="round" />
+        </svg>
+        <h1 className="logo">NutriScan</h1>
       </header>
 
       <main>
         {status === 'done' && result ? (
           <NutritionResult result={result} photo={photo} onReset={reset} />
         ) : (
-          <div className="card">
+          <div>
             <CameraScanner
               onCapture={analyze}
               onFile={analyzeFile}
