@@ -39,7 +39,9 @@ public class FoodVisionService {
               "servingGrams": number,
               "per100g": { %s },
               "highlights": ["1-3 fitness tags, max 3 words each, e.g. 'Low calorie', 'Pre-workout fuel'"],
-              "healthTip": "one fitness tip, max 10 words"
+              "healthTip": "one fitness tip, max 10 words",
+              "dailyIntake": "recommended amount per day for a healthy adult in everyday units with grams, e.g. '1-2 medium apples (180-360 g)'",
+              "dailyIntakeNote": "why that limit, max 10 words, e.g. 'High in natural sugar; balance with other fruits'"
             }
             All per100g values are numbers per 100 g of edible portion, using these units: %s.
             If the image is not food, set isFood=false, explain in description, and use 0 / empty values elsewhere.

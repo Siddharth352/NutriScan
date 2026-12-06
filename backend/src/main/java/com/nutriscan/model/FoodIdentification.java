@@ -14,6 +14,8 @@ public record FoodIdentification(
         double servingGrams,
         Map<String, Double> per100g,
         List<String> highlights,
-        String healthTip
+        String healthTip,
+        String dailyIntake,
+        String dailyIntakeNote
 ) {
 }

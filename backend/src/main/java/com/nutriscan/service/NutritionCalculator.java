@@ -47,6 +47,8 @@ public class NutritionCalculator {
                 richestIn(perServing),
                 food.highlights() == null ? List.of() : food.highlights(),
                 food.healthTip(),
+                food.dailyIntake(),
+                food.dailyIntakeNote(),
                 source
         );
     }

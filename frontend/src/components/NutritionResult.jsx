@@ -6,6 +6,12 @@ const MACROS = [
   ['fat', 'Fat', 'm-fat'],
   ['fiber', 'Fibre', 'm-fiber'],
 ];
+// Square-root scale keeps small amounts visible while preserving the order between macros.
+function barWidth(amount, max) {
+  if (!(amount > 0) || !(max > 0)) return 0;
+  return Math.max(8, Math.sqrt(amount / max) * 100);
+}
+
 const RING_COLORS = ['#3b82f6', '#7c3aed', '#f97316'];
 const RADIUS = 70;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -27,7 +33,7 @@ function CalorieRing({ calories, split }) {
               cy="85"
               r={RADIUS}
               stroke={RING_COLORS[i]}
-              strokeLinecap="round"
+              strokeLinecap={len > 14 ? 'round' : 'butt'}
               strokeDasharray={`${len} ${CIRCUMFERENCE}`}
               strokeDashoffset={-offset}
             />
@@ -61,6 +67,7 @@ export default function NutritionResult({ result, photo, onReset }) {
   const nutrients = basis === 'serving' ? result.perServing : result.per100g;
   const byKey = Object.fromEntries(nutrients.map((n) => [n.key, n]));
   const highest = nutrients.find((n) => n.label === result.dominantMacro);
+  const maxMacro = Math.max(...MACROS.map(([key]) => byKey[key]?.amount ?? 0));
   const alsoRich = result.richestIn.filter((n) => n.label !== result.dominantMacro).map((n) => n.label);
 
   return (
@@ -80,24 +87,26 @@ export default function NutritionResult({ result, photo, onReset }) {
         </div>
       </div>
 
-      <CalorieRing calories={byKey.calories} split={result.macroSplit} />
+      <div className="summary">
+        <CalorieRing calories={byKey.calories} split={result.macroSplit} />
 
-      <ul className="macros">
-        {MACROS.map(([key, label, cls]) => {
-          const n = byKey[key];
-          return (
-            <li key={key} className={cls}>
-              <div className="macro-row">
-                <span><i />{label}</span>
-                <span>{n.amount} {n.unit}</span>
-              </div>
-              <div className="bar" title={`${Math.round(n.dailyValuePercent)}% of daily value`}>
-                <div style={{ width: `${Math.min(100, Math.max(3, n.dailyValuePercent))}%` }} />
-              </div>
-            </li>
-          );
-        })}
-      </ul>
+        <ul className="macros">
+          {MACROS.map(([key, label, cls]) => {
+            const n = byKey[key];
+            return (
+              <li key={key} className={cls}>
+                <div className="macro-row">
+                  <span><i />{label}</span>
+                  <span>{n.amount} {n.unit}</span>
+                </div>
+                <div className="bar" title={`${Math.round(n.dailyValuePercent)}% of daily value`}>
+                  <div style={{ width: `${barWidth(n.amount, maxMacro)}%` }} />
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
 
       {highest && (
         <div className="highest">
@@ -108,6 +117,17 @@ export default function NutritionResult({ result, photo, onReset }) {
             {alsoRich.length > 0 && <small className="also">Also rich in {alsoRich.join(', ')}</small>}
           </div>
           <span className="amount">{highest.amount} {highest.unit}</span>
+        </div>
+      )}
+
+      {result.dailyIntake && (
+        <div className="daily">
+          <span className="target" aria-hidden="true">🎯</span>
+          <div>
+            <small>Ideal per day</small>
+            <strong>{result.dailyIntake}</strong>
+            {result.dailyIntakeNote && <small className="note">{result.dailyIntakeNote}</small>}
+          </div>
         </div>
       )}
 

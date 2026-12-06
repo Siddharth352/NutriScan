@@ -47,6 +47,6 @@ class NutritionCalculatorTest {
     }
 
     private static FoodIdentification food(double grams) {
-        return new FoodIdentification(true, "Test", "test", 1, "", "1 serving", grams, Map.of(), List.of(), "");
+        return new FoodIdentification(true, "Test", "test", 1, "", "1 serving", grams, Map.of(), List.of(), "", null, null);
     }
 }

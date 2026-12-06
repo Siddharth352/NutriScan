@@ -79,7 +79,9 @@ public class ScanService {
                         Map.entry("magnesium", 5.0), Map.entry("vitaminC", 4.6), Map.entry("vitaminA", 3.0)
                 ),
                 List.of("Keeps you full", "Low calorie", "Pre-workout fuel"),
-                "Eat the skin — that's where the fiber is."
+                "Eat the skin — that's where the fiber is.",
+                "1-2 medium apples (180-360 g)",
+                "Natural sugars add up; mix with other fruits"
         );
     }
 }
