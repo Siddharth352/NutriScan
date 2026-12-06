@@ -74,10 +74,8 @@ public class ScanService {
                         Map.entry("potassium", 107.0), Map.entry("calcium", 6.0), Map.entry("iron", 0.1),
                         Map.entry("magnesium", 5.0), Map.entry("vitaminC", 4.6), Map.entry("vitaminA", 3.0)
                 ),
-                List.of("Good source of soluble fiber (pectin) that keeps you full",
-                        "Low calorie, high water content snack",
-                        "Natural sugars make it a quick pre-workout energy source"),
-                "Eat it with the skin on — most of the fiber and antioxidants are there."
+                List.of("Keeps you full", "Low calorie", "Pre-workout fuel"),
+                "Eat the skin — that's where the fiber is."
         );
     }
 }

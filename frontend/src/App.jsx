@@ -42,7 +42,7 @@ export default function App() {
     <div className="app">
       <header>
         <h1>🥗 NutriScan</h1>
-        <p>Point your camera at any food to see what's inside.</p>
+        <p>📸 → 🍎 → 💪</p>
       </header>
 
       <main>
@@ -54,7 +54,7 @@ export default function App() {
             {status === 'scanning' && (
               <div className="scanning">
                 <div className="spinner" />
-                Analyzing your food…
+                🔍
               </div>
             )}
             {error && <div className="error">⚠️ {error}</div>}
@@ -62,7 +62,7 @@ export default function App() {
         )}
       </main>
 
-      <footer>Nutrition values are estimates. Not medical advice.</footer>
+      <footer>≈ estimates · not medical advice</footer>
     </div>
   );
 }

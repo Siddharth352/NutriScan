@@ -87,16 +87,20 @@ footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 24p
 .stat { background: var(--bg); border-radius: 12px; padding: 10px 4px; text-align: center; }
 .stat-value { font-size: 1.15rem; font-weight: 700; }
 .stat-value small { font-size: 0.7rem; font-weight: 400; margin-left: 1px; color: var(--muted); }
-.stat-label { font-size: 0.7rem; color: var(--muted); }
+.stat-icon { font-size: 1.2rem; margin-bottom: 2px; }
 .stat-calories .stat-value { color: #f472b6; }
 .stat-protein .stat-value { color: #22c55e; }
 .stat-carbohydrates .stat-value { color: #3b82f6; }
 .stat-fat .stat-value { color: #f59e0b; }
 .stat-fiber .stat-value { color: #a78bfa; }
 
-.insights { display: grid; gap: 8px; }
-.insight { display: flex; gap: 12px; align-items: center; background: var(--bg); padding: 10px 12px; border-radius: 12px; }
-.insight-icon { font-size: 1.3rem; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0; }
+.chip { font-size: 0.85rem; padding: 6px 10px; border-radius: 999px; background: var(--bg); }
+.center { text-align: center; }
+.center .thumb { margin: 0 auto 8px; display: block; }
+.secondary.icon { font-size: 1.4rem; padding: 8px 14px; }
+.more { margin-top: 18px; }
+.more summary { cursor: pointer; color: var(--muted); padding: 6px 0; }
 
 .macro-bar { display: flex; height: 14px; border-radius: 999px; overflow: hidden; background: var(--bg); }
 .macro-legend { display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--muted); margin-top: 8px; }
@@ -110,8 +114,6 @@ footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 24p
 .dv-bar div { height: 100%; background: var(--accent); }
 .footnote { font-size: 0.75rem; color: var(--muted); }
 
-.highlights { margin: 0; padding-left: 20px; }
-.highlights li { margin: 4px 0; }
 .tip { margin-top: 18px; padding: 12px; border-radius: 12px; background: rgba(34, 197, 94, 0.1); }
 
 @media (max-width: 420px) {

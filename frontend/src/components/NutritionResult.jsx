@@ -1,18 +1,24 @@
 import { useState } from 'react';
 
 const MACRO_COLORS = { protein: '#22c55e', carbs: '#3b82f6', fat: '#f59e0b' };
-const HEADLINE_KEYS = ['calories', 'protein', 'carbohydrates', 'fat', 'fiber'];
+const HEADLINE = [
+  ['calories', '🔥'],
+  ['protein', '💪'],
+  ['carbohydrates', '🌾'],
+  ['fat', '🥑'],
+  ['fiber', '🥦'],
+];
+const SOURCE_ICON = { USDA: '✅', AI: '🤖', Demo: '🧪' };
 
 export default function NutritionResult({ result, photo, onReset }) {
   const [basis, setBasis] = useState('serving');
 
   if (!result.isFood) {
     return (
-      <div className="card result">
+      <div className="card result center">
         {photo && <img className="thumb" src={photo} alt="Scanned item" />}
-        <h2>Hmm, that doesn't look like food 🤔</h2>
-        <p className="muted">{result.description}</p>
-        <button className="primary" onClick={onReset}>Scan again</button>
+        <h2>🤔 Not food</h2>
+        <button className="primary" onClick={onReset}>📸 Retry</button>
       </div>
     );
   }
@@ -20,6 +26,7 @@ export default function NutritionResult({ result, photo, onReset }) {
   const nutrients = basis === 'serving' ? result.perServing : result.per100g;
   const byKey = Object.fromEntries(nutrients.map((n) => [n.key, n]));
   const { proteinPercent, carbsPercent, fatPercent } = result.macroSplit;
+  const sourceIcon = SOURCE_ICON[result.nutritionSource?.split(' ')[0]] ?? '🤖';
 
   return (
     <div className="card result">
@@ -27,77 +34,59 @@ export default function NutritionResult({ result, photo, onReset }) {
         {photo && <img className="thumb" src={photo} alt="Scanned item" />}
         <div>
           <h2>{result.foodName}</h2>
-          <p className="muted">{result.description}</p>
           <div className="badges">
-            <span className="badge">{Math.round(result.confidence * 100)}% match</span>
-            <span className="badge">Source: {result.nutritionSource}</span>
+            <span className="badge" title="Match confidence">🎯 {Math.round(result.confidence * 100)}%</span>
+            <span className="badge" title={`Source: ${result.nutritionSource}`}>{sourceIcon}</span>
           </div>
         </div>
       </div>
 
       <div className="toggle" role="tablist">
         <button className={basis === 'serving' ? 'active' : ''} onClick={() => setBasis('serving')}>
-          Per serving ({result.servingDescription}, {result.servingGrams} g)
+          🍽️ {result.servingGrams} g
         </button>
         <button className={basis === '100g' ? 'active' : ''} onClick={() => setBasis('100g')}>
-          Per 100 g
+          ⚖️ 100 g
         </button>
       </div>
 
       <div className="headline">
-        {HEADLINE_KEYS.map((key) => (
-          <div key={key} className={`stat stat-${key}`}>
+        {HEADLINE.map(([key, icon]) => (
+          <div key={key} className={`stat stat-${key}`} title={byKey[key].label}>
+            <div className="stat-icon">{icon}</div>
             <div className="stat-value">
               {byKey[key].amount}
               <small>{byKey[key].unit}</small>
             </div>
-            <div className="stat-label">{byKey[key].label}</div>
           </div>
         ))}
       </div>
 
-      <section>
-        <h3>What it's highest in</h3>
-        <div className="insights">
-          {result.dominantMacro && (
-            <div className="insight">
-              <span className="insight-icon">⚖️</span>
-              <div>
-                <strong>Mostly {result.dominantMacro.toLowerCase()}</strong>
-                <div className="muted">Largest macronutrient by weight</div>
-              </div>
-            </div>
-          )}
-          {result.richestIn.map((n) => (
-            <div key={n.key} className="insight">
-              <span className="insight-icon">⭐</span>
-              <div>
-                <strong>{n.label}</strong>
-                <div className="muted">
-                  {n.amount} {n.unit} · {n.dailyValuePercent}% of daily value per serving
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      <div className="chips">
+        {result.dominantMacro && <span className="chip">🏆 {result.dominantMacro}</span>}
+        {result.richestIn.filter((n) => n.label !== result.dominantMacro).map((n) => (
+          <span key={n.key} className="chip" title={`${n.amount} ${n.unit} · daily value`}>
+            ⭐ {n.label} {Math.round(n.dailyValuePercent)}%
+          </span>
+        ))}
+        {result.highlights.map((h) => <span key={h} className="chip">✨ {h}</span>)}
+      </div>
 
-      <section>
-        <h3>Calories from macros</h3>
-        <div className="macro-bar">
-          <div style={{ width: `${proteinPercent}%`, background: MACRO_COLORS.protein }} />
-          <div style={{ width: `${carbsPercent}%`, background: MACRO_COLORS.carbs }} />
-          <div style={{ width: `${fatPercent}%`, background: MACRO_COLORS.fat }} />
-        </div>
-        <div className="macro-legend">
-          <span><i style={{ background: MACRO_COLORS.protein }} />Protein {proteinPercent}%</span>
-          <span><i style={{ background: MACRO_COLORS.carbs }} />Carbs {carbsPercent}%</span>
-          <span><i style={{ background: MACRO_COLORS.fat }} />Fat {fatPercent}%</span>
-        </div>
-      </section>
+      <div className="macro-bar" title="Calories from protein / carbs / fat">
+        <div style={{ width: `${proteinPercent}%`, background: MACRO_COLORS.protein }} />
+        <div style={{ width: `${carbsPercent}%`, background: MACRO_COLORS.carbs }} />
+        <div style={{ width: `${fatPercent}%`, background: MACRO_COLORS.fat }} />
+      </div>
+      <div className="macro-legend">
+        <span><i style={{ background: MACRO_COLORS.protein }} />💪 {Math.round(proteinPercent)}%</span>
+        <span><i style={{ background: MACRO_COLORS.carbs }} />🌾 {Math.round(carbsPercent)}%</span>
+        <span><i style={{ background: MACRO_COLORS.fat }} />🥑 {Math.round(fatPercent)}%</span>
+      </div>
 
-      <section>
-        <h3>Full breakdown</h3>
+      {result.healthTip && <div className="tip">💡 {result.healthTip}</div>}
+
+      <details className="more">
+        <summary>📊 All nutrients</summary>
         <ul className="nutrients">
           {nutrients.map((n) => (
             <li key={n.key}>
@@ -116,21 +105,10 @@ export default function NutritionResult({ result, photo, onReset }) {
             </li>
           ))}
         </ul>
-        <p className="footnote">% = share of daily value based on a 2,000 kcal diet.</p>
-      </section>
+        <p className="footnote">% daily value · 2,000 kcal</p>
+      </details>
 
-      {result.highlights.length > 0 && (
-        <section>
-          <h3>Fitness highlights</h3>
-          <ul className="highlights">
-            {result.highlights.map((h) => <li key={h}>{h}</li>)}
-          </ul>
-        </section>
-      )}
-
-      {result.healthTip && <div className="tip">💡 {result.healthTip}</div>}
-
-      <button className="primary" onClick={onReset}>Scan another item</button>
+      <button className="primary" onClick={onReset}>📸 Scan again</button>
     </div>
   );
 }

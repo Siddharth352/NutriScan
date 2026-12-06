@@ -28,12 +28,12 @@ public class FoodVisionService {
               "foodName": "short common name, e.g. 'Apple (red, raw)'",
               "usdaSearchTerm": "generic search term for the USDA FoodData Central database, e.g. 'apple raw with skin'",
               "confidence": number between 0 and 1,
-              "description": "one sentence describing what you see",
+              "description": "max 8 words describing what you see",
               "servingDescription": "typical serving visible in the photo, e.g. '1 medium apple'",
               "servingGrams": number,
               "per100g": { %s },
-              "highlights": ["2-4 short fitness-relevant facts about this food"],
-              "healthTip": "one short practical tip for someone tracking fitness/diet"
+              "highlights": ["1-3 fitness tags, max 3 words each, e.g. 'Low calorie', 'Pre-workout fuel'"],
+              "healthTip": "one fitness tip, max 10 words"
             }
             All per100g values are numbers per 100 g of edible portion, using these units: %s.
             If the image is not food, set isFood=false, explain in description, and use 0 / empty values elsewhere.

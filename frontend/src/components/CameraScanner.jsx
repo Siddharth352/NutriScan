@@ -12,7 +12,7 @@ export default function CameraScanner({ onCapture, onFile, disabled }) {
 
     async function start() {
       if (!navigator.mediaDevices?.getUserMedia) {
-        setCameraError('Camera not supported in this browser. Upload a photo instead.');
+        setCameraError('No camera · upload 🖼️');
         return;
       }
       try {
@@ -31,8 +31,8 @@ export default function CameraScanner({ onCapture, onFile, disabled }) {
       } catch (e) {
         setCameraError(
           e.name === 'NotAllowedError'
-            ? 'Camera permission denied. Allow camera access or upload a photo.'
-            : 'Could not start the camera. Upload a photo instead.'
+            ? 'Camera blocked · allow it or upload 🖼️'
+            : 'Camera unavailable · upload 🖼️'
         );
       }
     }
@@ -53,7 +53,7 @@ export default function CameraScanner({ onCapture, onFile, disabled }) {
           <>
             <video ref={videoRef} playsInline muted />
             <div className="frame" aria-hidden="true" />
-            {!ready && <div className="camera-loading">Starting camera…</div>}
+            {!ready && <div className="camera-loading">📷…</div>}
           </>
         )}
       </div>
@@ -69,8 +69,14 @@ export default function CameraScanner({ onCapture, onFile, disabled }) {
             <span />
           </button>
         )}
-        <button className="secondary" onClick={() => fileRef.current.click()} disabled={disabled}>
-          Upload photo
+        <button
+          className="secondary icon"
+          onClick={() => fileRef.current.click()}
+          disabled={disabled}
+          aria-label="Upload photo"
+          title="Upload photo"
+        >
+          🖼️
         </button>
         <input
           ref={fileRef}
