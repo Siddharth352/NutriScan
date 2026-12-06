@@ -2,11 +2,11 @@ import { useState } from 'react';
 
 const MACRO_COLORS = { protein: '#22c55e', carbs: '#3b82f6', fat: '#f59e0b' };
 const HEADLINE = [
-  ['calories', '🔥'],
-  ['protein', '💪'],
-  ['carbohydrates', '🌾'],
-  ['fat', '🥑'],
-  ['fiber', '🥦'],
+  ['calories', 'Calories'],
+  ['protein', 'Protein'],
+  ['carbohydrates', 'Carbs'],
+  ['fat', 'Fat'],
+  ['fiber', 'Fiber'],
 ];
 const SOURCE_ICON = { USDA: '✅', AI: '🤖', Demo: '🧪' };
 
@@ -51,13 +51,13 @@ export default function NutritionResult({ result, photo, onReset }) {
       </div>
 
       <div className="headline">
-        {HEADLINE.map(([key, icon]) => (
-          <div key={key} className={`stat stat-${key}`} title={byKey[key].label}>
-            <div className="stat-icon">{icon}</div>
+        {HEADLINE.map(([key, label]) => (
+          <div key={key} className={`stat stat-${key}`}>
             <div className="stat-value">
               {byKey[key].amount}
               <small>{byKey[key].unit}</small>
             </div>
+            <div className="stat-label">{label}</div>
           </div>
         ))}
       </div>
@@ -78,9 +78,9 @@ export default function NutritionResult({ result, photo, onReset }) {
         <div style={{ width: `${fatPercent}%`, background: MACRO_COLORS.fat }} />
       </div>
       <div className="macro-legend">
-        <span><i style={{ background: MACRO_COLORS.protein }} />💪 {Math.round(proteinPercent)}%</span>
-        <span><i style={{ background: MACRO_COLORS.carbs }} />🌾 {Math.round(carbsPercent)}%</span>
-        <span><i style={{ background: MACRO_COLORS.fat }} />🥑 {Math.round(fatPercent)}%</span>
+        <span><i style={{ background: MACRO_COLORS.protein }} />Protein {Math.round(proteinPercent)}%</span>
+        <span><i style={{ background: MACRO_COLORS.carbs }} />Carbs {Math.round(carbsPercent)}%</span>
+        <span><i style={{ background: MACRO_COLORS.fat }} />Fat {Math.round(fatPercent)}%</span>
       </div>
 
       {result.healthTip && <div className="tip">💡 {result.healthTip}</div>}
