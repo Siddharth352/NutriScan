@@ -3,14 +3,21 @@ package com.nutriscan.service;
 import com.azure.core.credential.AccessToken;
 import com.azure.core.credential.SimpleTokenCache;
 import com.azure.core.credential.TokenRequestContext;
+import com.azure.core.credential.TokenCredential;
 import com.azure.identity.DefaultAzureCredentialBuilder;
+import com.azure.identity.ManagedIdentityCredentialBuilder;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nutriscan.config.NutriScanProperties;
 import com.nutriscan.model.FoodIdentification;
 import com.nutriscan.model.NutrientType;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
@@ -25,6 +32,8 @@ import java.util.stream.Collectors;
 /** Identifies food in an image and estimates its nutrition using an Azure OpenAI vision model. */
 @Service
 public class FoodVisionService {
+
+    private static final Logger log = LoggerFactory.getLogger(FoodVisionService.class);
 
     private static final String SYSTEM_PROMPT = """
             You are a nutrition expert. Identify the main food item in the photo and estimate its nutrition.
@@ -126,12 +135,32 @@ public class FoodVisionService {
         }
     }
 
+    /**
+     * Fetches the token at startup and keeps it fresh in the background, so scans never wait for
+     * Managed Identity. The cache only renews within a few minutes of expiry, so frequent calls are cheap.
+     */
+    @EventListener(ApplicationReadyEvent.class)
+    @Scheduled(initialDelay = 120_000, fixedDelay = 120_000)
+    public void prefetchToken() {
+        if (!isConfigured() || config.usesApiKey()) {
+            return;
+        }
+        try {
+            token();
+        } catch (RuntimeException e) {
+            log.warn("Could not prefetch Azure OpenAI token: {}", e.getMessage());
+        }
+    }
+
     /** Managed Identity on Azure, az login locally; tokens are cached until shortly before expiry. */
     private AccessToken token() {
         if (tokenCache == null) {
             synchronized (this) {
                 if (tokenCache == null) {
-                    var credential = new DefaultAzureCredentialBuilder().build();
+                    // App Service sets IDENTITY_ENDPOINT; skip DefaultAzureCredential's slower probing there
+                    TokenCredential credential = System.getenv("IDENTITY_ENDPOINT") != null
+                            ? new ManagedIdentityCredentialBuilder().build()
+                            : new DefaultAzureCredentialBuilder().build();
                     var context = new TokenRequestContext().addScopes(TOKEN_SCOPE);
                     tokenCache = new SimpleTokenCache(() -> credential.getToken(context));
                 }
