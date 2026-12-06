@@ -16,8 +16,11 @@ nutriscan:
   # When true, returns canned data without calling Azure (useful for UI work)
   demo-mode: ${DEMO_MODE:false}
   cors-allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173}
+  # Max scans per client IP per minute; 0 disables the limit
+  rate-limit-per-minute: ${RATE_LIMIT_PER_MINUTE:10}
   azure-openai:
     endpoint: ${AZURE_OPENAI_ENDPOINT:}
+    # Leave empty to use Managed Identity (on Azure) or your az login (locally) instead of a key
     api-key: ${AZURE_OPENAI_API_KEY:}
     # Deployment name of a vision-capable GPT-5 family model, e.g. gpt-5-mini or gpt-5.1
     deployment: ${AZURE_OPENAI_DEPLOYMENT:gpt-5-mini}

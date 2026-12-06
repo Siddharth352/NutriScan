@@ -50,6 +50,7 @@ public class ScanController {
                 "status", "ok",
                 "demoMode", scanService.isDemoMode(),
                 "azureOpenAiConfigured", visionService.isConfigured(),
+                "azureOpenAiAuth", visionService.authMode(),
                 "usdaConfigured", usdaService.isConfigured()
         );
     }

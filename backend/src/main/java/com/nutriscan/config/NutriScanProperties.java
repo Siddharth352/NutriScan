@@ -6,12 +6,17 @@ import org.springframework.boot.context.properties.ConfigurationProperties;
 public record NutriScanProperties(
         boolean demoMode,
         String corsAllowedOrigins,
+        int rateLimitPerMinute,
         AzureOpenAi azureOpenai,
         Usda usda
 ) {
     public record AzureOpenAi(String endpoint, String apiKey, String deployment, String reasoningEffort) {
         public boolean isConfigured() {
-            return endpoint != null && !endpoint.isBlank() && apiKey != null && !apiKey.isBlank();
+            return endpoint != null && !endpoint.isBlank();
+        }
+
+        public boolean usesApiKey() {
+            return apiKey != null && !apiKey.isBlank();
         }
     }
 

@@ -1,15 +1,21 @@
 package com.nutriscan.service;
 
+import com.azure.core.credential.AccessToken;
+import com.azure.core.credential.SimpleTokenCache;
+import com.azure.core.credential.TokenRequestContext;
+import com.azure.identity.DefaultAzureCredentialBuilder;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nutriscan.config.NutriScanProperties;
 import com.nutriscan.model.FoodIdentification;
 import com.nutriscan.model.NutrientType;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClientResponseException;
 
+import java.net.URI;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.List;
@@ -40,9 +46,12 @@ public class FoodVisionService {
             For packaged foods, identify the product type generically. Never include markdown.
             """;
 
+    private static final String TOKEN_SCOPE = "https://cognitiveservices.azure.com/.default";
+
     private final RestClient restClient;
     private final ObjectMapper objectMapper;
     private final NutriScanProperties.AzureOpenAi config;
+    private volatile SimpleTokenCache tokenCache;
 
     public FoodVisionService(RestClient.Builder builder, ObjectMapper objectMapper, NutriScanProperties properties) {
         this.restClient = builder.build();
@@ -57,7 +66,7 @@ public class FoodVisionService {
     public FoodIdentification identify(byte[] image, String mimeType) {
         if (!isConfigured()) {
             throw new IllegalStateException(
-                    "Azure OpenAI is not configured. Set AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY, or DEMO_MODE=true.");
+                    "Azure OpenAI is not configured. Set AZURE_OPENAI_ENDPOINT, or DEMO_MODE=true.");
         }
 
         String dataUrl = "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(image);
@@ -76,12 +85,12 @@ public class FoodVisionService {
                 "max_completion_tokens", 4000
         );
 
-        String url = trimTrailingSlash(config.endpoint()) + "/openai/v1/chat/completions";
+        String url = resourceBaseUrl(config.endpoint()) + "/openai/v1/chat/completions";
 
         try {
             JsonNode response = restClient.post()
                     .uri(url)
-                    .header("api-key", config.apiKey())
+                    .headers(this::addAuth)
                     .contentType(MediaType.APPLICATION_JSON)
                     .body(body)
                     .retrieve()
@@ -99,6 +108,36 @@ public class FoodVisionService {
         }
     }
 
+    public String authMode() {
+        return config != null && config.usesApiKey() ? "api-key" : "entra-id";
+    }
+
+    private void addAuth(HttpHeaders headers) {
+        if (config.usesApiKey()) {
+            headers.set("api-key", config.apiKey());
+        } else {
+            try {
+                headers.setBearerAuth(token().getToken());
+            } catch (RuntimeException e) {
+                throw new ExternalServiceException("Could not get an Entra ID token for Azure OpenAI: " + e.getMessage(), e);
+            }
+        }
+    }
+
+    /** Managed Identity on Azure, az login locally; tokens are cached until shortly before expiry. */
+    private AccessToken token() {
+        if (tokenCache == null) {
+            synchronized (this) {
+                if (tokenCache == null) {
+                    var credential = new DefaultAzureCredentialBuilder().build();
+                    var context = new TokenRequestContext().addScopes(TOKEN_SCOPE);
+                    tokenCache = new SimpleTokenCache(() -> credential.getToken(context));
+                }
+            }
+        }
+        return tokenCache.getToken().block();
+    }
+
     private static String buildSystemPrompt() {
         String keys = Arrays.stream(NutrientType.values())
                 .map(n -> "\"" + n.key() + "\": number")
@@ -109,7 +148,9 @@ public class FoodVisionService {
         return SYSTEM_PROMPT.formatted(keys, units);
     }
 
-    private static String trimTrailingSlash(String value) {
-        return value.endsWith("/") ? value.substring(0, value.length() - 1) : value;
+    /** Foundry shows project URLs like https://x.services.ai.azure.com/api/projects/p; the v1 API lives at the host root. */
+    static String resourceBaseUrl(String endpoint) {
+        URI uri = URI.create(endpoint.trim());
+        return uri.getScheme() + "://" + uri.getAuthority();
     }
 }

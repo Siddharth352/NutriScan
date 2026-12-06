@@ -4,6 +4,8 @@ import com.nutriscan.config.NutriScanProperties;
 import com.nutriscan.model.FoodIdentification;
 import com.nutriscan.model.NutrientType;
 import com.nutriscan.model.ScanResult;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.util.EnumMap;
@@ -13,6 +15,8 @@ import java.util.Optional;
 
 @Service
 public class ScanService {
+
+    private static final Logger log = LoggerFactory.getLogger(ScanService.class);
 
     private final FoodVisionService visionService;
     private final UsdaNutritionService usdaService;
@@ -30,15 +34,15 @@ public class ScanService {
     public ScanResult scan(byte[] image, String mimeType) {
         FoodIdentification food = demoMode ? demoApple() : visionService.identify(image, mimeType);
         if (!food.isFood()) {
+            log.info("Scan: not food");
             return ScanResult.notFood(food.description());
         }
 
         String searchTerm = food.usdaSearchTerm() != null ? food.usdaSearchTerm() : food.foodName();
         Optional<Map<NutrientType, Double>> usda = usdaService.lookup(searchTerm);
-        if (usda.isPresent()) {
-            return calculator.build(food, usda.get(), "USDA FoodData Central");
-        }
-        return calculator.build(food, fromAi(food.per100g()), demoMode ? "Demo data" : "AI estimate");
+        String source = usda.isPresent() ? "USDA FoodData Central" : demoMode ? "Demo data" : "AI estimate";
+        log.info("Scan: food=\"{}\" confidence={} source={}", food.foodName(), food.confidence(), source);
+        return calculator.build(food, usda.orElseGet(() -> fromAi(food.per100g())), source);
     }
 
     public boolean isDemoMode() {
