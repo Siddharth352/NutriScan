@@ -108,7 +108,7 @@ One-time setup with the Azure CLI. Replace the values in the first block.
 ```bash
 RG=nutriscan-rg
 LOCATION=eastus
-APP=nutriscan-<unique>                  # becomes https://$APP.azurewebsites.net
+APP=nutriscan-<unique>                  # URL is shown on the app's Overview page (Default domain)
 OPENAI_RG=<resource group of your Azure OpenAI resource>
 OPENAI_NAME=<your Azure OpenAI resource name>
 GITHUB_REPO=<owner>/<repo>
