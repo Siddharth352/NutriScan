@@ -10,16 +10,24 @@ export async function scanImage(blob) {
   return data;
 }
 
-/** Downscales an image so uploads stay small and fast; returns a JPEG blob. */
+/**
+ * Downscales an image so uploads stay small and fast; returns a JPEG blob.
+ * Camera frames are centre-cropped to a square to match the square viewfinder.
+ */
 export function resizeImage(source, maxSize = 1024) {
-  const width = source.videoWidth || source.naturalWidth || source.width;
-  const height = source.videoHeight || source.naturalHeight || source.height;
+  const fullWidth = source.videoWidth || source.naturalWidth || source.width;
+  const fullHeight = source.videoHeight || source.naturalHeight || source.height;
+  const square = Boolean(source.videoWidth);
+  const width = square ? Math.min(fullWidth, fullHeight) : fullWidth;
+  const height = square ? width : fullHeight;
+  const sx = (fullWidth - width) / 2;
+  const sy = (fullHeight - height) / 2;
   const scale = Math.min(1, maxSize / Math.max(width, height));
 
   const canvas = document.createElement('canvas');
   canvas.width = Math.round(width * scale);
   canvas.height = Math.round(height * scale);
-  canvas.getContext('2d').drawImage(source, 0, 0, canvas.width, canvas.height);
+  canvas.getContext('2d').drawImage(source, sx, sy, width, height, 0, 0, canvas.width, canvas.height);
 
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
 }

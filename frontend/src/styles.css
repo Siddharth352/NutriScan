@@ -51,14 +51,14 @@ footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 24p
   position: relative; aspect-ratio: 1 / 1; width: 100%; border-radius: 25px; overflow: hidden;
   background: #e9edf3; display: grid; place-items: center;
 }
-.viewfinder video { width: 100%; height: 100%; object-fit: cover; }
+.viewfinder video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .corners { position: absolute; inset: 7%; pointer-events: none; }
 .corners i { position: absolute; width: 38px; height: 38px; border: 4px solid #fff; filter: drop-shadow(0 1px 2px rgba(0,0,0,.25)); }
 .corners i:nth-child(1) { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 16px; }
 .corners i:nth-child(2) { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 16px; }
 .corners i:nth-child(3) { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 16px; }
 .corners i:nth-child(4) { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 16px; }
-.snapshot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.snapshot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .scan-line {
   position: absolute; left: 4%; right: 4%; height: 4px; border-radius: 4px; background: var(--brand);
   box-shadow: 0 0 18px 4px rgba(99, 102, 241, 0.55); animation: scan 1.6s ease-in-out infinite alternate;
