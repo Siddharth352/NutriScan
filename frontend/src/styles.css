@@ -127,6 +127,7 @@ footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 24p
 .macro-row { display: flex; justify-content: space-between; font-weight: 600; }
 .macro-row span:first-child { display: flex; align-items: center; gap: 8px; }
 .macro-row i { width: 10px; height: 10px; border-radius: 50%; }
+.macro-row .pct { margin-left: 6px; color: var(--muted, #64748b); font-weight: 700; }
 .bar { height: 9px; margin-top: 6px; border-radius: 999px; background: var(--track); overflow: hidden; }
 .bar div { height: 100%; border-radius: 999px; width: 0; transition: width 0.9s ease; }
 .m-protein i, .m-protein .bar div { background: linear-gradient(90deg, #38bdf8, #2563eb); }

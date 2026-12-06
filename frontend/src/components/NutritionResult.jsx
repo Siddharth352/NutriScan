@@ -6,10 +6,15 @@ const MACROS = [
   ['fat', 'Fat', 'm-fat'],
   ['fiber', 'Fibre', 'm-fiber'],
 ];
-// Square-root scale keeps small amounts visible while preserving the order between macros.
-function barWidth(amount, max) {
-  if (!(amount > 0) || !(max > 0)) return 0;
-  return Math.max(8, Math.sqrt(amount / max) * 100);
+// Share of protein + carbs + fat by weight; fibre is part of carbs, so it is shown against the same total.
+function macroPercent(amount, total) {
+  if (!(amount > 0) || !(total > 0)) return 0;
+  return (amount / total) * 100;
+}
+
+function formatPercent(pct) {
+  if (pct === 0) return '0%';
+  return pct < 1 ? '<1%' : `${Math.round(pct)}%`;
 }
 
 const RING_COLORS = ['#3b82f6', '#7c3aed', '#f97316'];
@@ -67,7 +72,7 @@ export default function NutritionResult({ result, photo, onReset }) {
   const nutrients = basis === 'serving' ? result.perServing : result.per100g;
   const byKey = Object.fromEntries(nutrients.map((n) => [n.key, n]));
   const highest = nutrients.find((n) => n.label === result.dominantMacro);
-  const maxMacro = Math.max(...MACROS.map(([key]) => byKey[key]?.amount ?? 0));
+  const macroTotal = ['protein', 'carbohydrates', 'fat'].reduce((sum, key) => sum + (byKey[key]?.amount ?? 0), 0);
   const alsoRich = result.richestIn.filter((n) => n.label !== result.dominantMacro).map((n) => n.label);
 
   return (
@@ -93,14 +98,15 @@ export default function NutritionResult({ result, photo, onReset }) {
         <ul className="macros">
           {MACROS.map(([key, label, cls]) => {
             const n = byKey[key];
+            const pct = macroPercent(n.amount, macroTotal);
             return (
               <li key={key} className={cls}>
                 <div className="macro-row">
                   <span><i />{label}</span>
-                  <span>{n.amount} {n.unit}</span>
+                  <span>{n.amount} {n.unit} <b className="pct">{formatPercent(pct)}</b></span>
                 </div>
-                <div className="bar" title={`${Math.round(n.dailyValuePercent)}% of daily value`}>
-                  <div style={{ width: `${barWidth(n.amount, maxMacro)}%` }} />
+                <div className="bar" title={`${formatPercent(pct)} of protein, carbs and fat by weight`}>
+                  <div style={{ width: `${pct}%` }} />
                 </div>
               </li>
             );
