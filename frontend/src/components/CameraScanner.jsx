@@ -1,11 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
 
-export default function CameraScanner({ onCapture, onFile, disabled }) {
+export default function CameraScanner({ onCapture, onFile, disabled, snapshot, scanning }) {
   const videoRef = useRef(null);
   const fileRef = useRef(null);
   const streamRef = useRef(null);
   const [cameraError, setCameraError] = useState(null);
   const [ready, setReady] = useState(false);
+  const [flash, setFlash] = useState(false);
+
+  // Resume the live feed once the snapshot is cleared (e.g. the scan failed).
+  useEffect(() => {
+    if (!snapshot && ready && videoRef.current?.paused) {
+      videoRef.current.play().catch(() => {});
+    }
+  }, [snapshot, ready]);
+
+  function capture() {
+    const video = videoRef.current;
+    video.pause();
+    setFlash(true);
+    setTimeout(() => setFlash(false), 250);
+    onCapture(video);
+  }
 
   useEffect(() => {
     let cancelled = false;
@@ -56,13 +72,21 @@ export default function CameraScanner({ onCapture, onFile, disabled }) {
             {!ready && <div className="camera-loading">📷…</div>}
           </>
         )}
+        {snapshot && <img className="snapshot" src={snapshot} alt="Captured item" />}
+        {scanning && (
+          <div className="analyzing" aria-live="polite">
+            <div className="scan-line" />
+            <span>Analyzing…</span>
+          </div>
+        )}
+        {flash && <div className="flash" aria-hidden="true" />}
       </div>
 
       <div className="actions">
         {!cameraError && (
           <button
             className="shutter"
-            onClick={() => onCapture(videoRef.current)}
+            onClick={capture}
             disabled={disabled || !ready}
             aria-label="Scan item"
           >

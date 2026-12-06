@@ -20,6 +20,10 @@ export default function App() {
     } catch (e) {
       setError(e.message);
       setStatus('idle');
+      setPhoto((url) => {
+        if (url) URL.revokeObjectURL(url);
+        return null;
+      });
     }
   }
 
@@ -50,13 +54,13 @@ export default function App() {
           <NutritionResult result={result} photo={photo} onReset={reset} />
         ) : (
           <div className="card">
-            <CameraScanner onCapture={analyze} onFile={analyzeFile} disabled={status === 'scanning'} />
-            {status === 'scanning' && (
-              <div className="scanning">
-                <div className="spinner" />
-                🔍
-              </div>
-            )}
+            <CameraScanner
+              onCapture={analyze}
+              onFile={analyzeFile}
+              disabled={status === 'scanning'}
+              snapshot={status === 'scanning' ? photo : null}
+              scanning={status === 'scanning'}
+            />
             {error && <div className="error">⚠️ {error}</div>}
           </div>
         )}
