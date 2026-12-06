@@ -1,20 +1,36 @@
 import { useState } from 'react';
 
-const MACROS = [
-  ['protein', 'Protein', 'm-protein'],
-  ['carbohydrates', 'Carbs', 'm-carbs'],
-  ['fat', 'Fat', 'm-fat'],
-  ['fiber', 'Fibre', 'm-fiber'],
-];
-// Share of protein + carbs + fat by weight; fibre is part of carbs, so it is shown against the same total.
-function macroPercent(amount, total) {
-  if (!(amount > 0) || !(total > 0)) return 0;
-  return (amount / total) * 100;
+// Fibre is part of total carbs, so carbs are shown net of fibre to keep the four shares adding up to 100%.
+function macroBreakdown(byKey) {
+  const grams = (key) => Math.max(0, byKey[key]?.amount ?? 0);
+  const fiber = grams('fiber');
+  const rows = [
+    { key: 'protein', label: 'Protein', cls: 'm-protein', amount: grams('protein') },
+    { key: 'carbs', label: 'Net carbs', cls: 'm-carbs', amount: Math.max(0, grams('carbohydrates') - fiber) },
+    { key: 'fat', label: 'Fat', cls: 'm-fat', amount: grams('fat') },
+    { key: 'fiber', label: 'Fibre', cls: 'm-fiber', amount: fiber },
+  ];
+  const total = rows.reduce((sum, row) => sum + row.amount, 0);
+  rows.forEach((row) => {
+    row.amount = Math.round(row.amount * 10) / 10;
+    row.exact = total > 0 ? (row.amount / total) * 100 : 0;
+    row.pct = Math.floor(row.exact);
+  });
+  // Largest-remainder rounding so the displayed whole percentages sum to exactly 100.
+  if (total > 0) {
+    let left = 100 - rows.reduce((sum, row) => sum + row.pct, 0);
+    [...rows].sort((a, b) => (b.exact - b.pct) - (a.exact - a.pct)).forEach((row) => {
+      if (left > 0 && row.exact > row.pct) {
+        row.pct += 1;
+        left -= 1;
+      }
+    });
+  }
+  return rows;
 }
 
-function formatPercent(pct) {
-  if (pct === 0) return '0%';
-  return pct < 1 ? '<1%' : `${Math.round(pct)}%`;
+function formatPercent(row) {
+  return row.pct === 0 && row.amount > 0 ? '<1%' : `${row.pct}%`;
 }
 
 const RING_COLORS = ['#3b82f6', '#7c3aed', '#f97316'];
@@ -72,7 +88,7 @@ export default function NutritionResult({ result, photo, onReset }) {
   const nutrients = basis === 'serving' ? result.perServing : result.per100g;
   const byKey = Object.fromEntries(nutrients.map((n) => [n.key, n]));
   const highest = nutrients.find((n) => n.label === result.dominantMacro);
-  const macroTotal = ['protein', 'carbohydrates', 'fat'].reduce((sum, key) => sum + (byKey[key]?.amount ?? 0), 0);
+  const macros = macroBreakdown(byKey);
   const alsoRich = result.richestIn.filter((n) => n.label !== result.dominantMacro).map((n) => n.label);
 
   return (
@@ -96,17 +112,15 @@ export default function NutritionResult({ result, photo, onReset }) {
         <CalorieRing calories={byKey.calories} split={result.macroSplit} />
 
         <ul className="macros">
-          {MACROS.map(([key, label, cls]) => {
-            const n = byKey[key];
-            const pct = macroPercent(n.amount, macroTotal);
+          {macros.map((row) => {
             return (
-              <li key={key} className={cls}>
+              <li key={row.key} className={row.cls}>
                 <div className="macro-row">
-                  <span><i />{label}</span>
-                  <span>{n.amount} {n.unit} <b className="pct">{formatPercent(pct)}</b></span>
+                  <span><i />{row.label}</span>
+                  <span>{row.amount} g <b className="pct">{formatPercent(row)}</b></span>
                 </div>
-                <div className="bar" title={`${formatPercent(pct)} of protein, carbs and fat by weight`}>
-                  <div style={{ width: `${pct}%` }} />
+                <div className="bar" title={`${formatPercent(row)} of protein, carbs, fat and fibre by weight`}>
+                  <div style={{ width: `${row.exact}%` }} />
                 </div>
               </li>
             );
