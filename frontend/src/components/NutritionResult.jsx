@@ -126,10 +126,13 @@ export default function NutritionResult({ result, photo, onReset }) {
               <li key={row.key} className={row.cls}>
                 <div className="macro-row">
                   <span><i />{row.label}</span>
-                  <span>{row.amount} g <b className="pct">{formatPercent(row)}</b></span>
+                  <span className="grams">{row.amount} g</span>
                 </div>
-                <div className="bar" title={`${formatPercent(row)} of protein, carbs, fat and fibre by weight`}>
-                  <div style={{ width: `${row.exact}%` }} />
+                <div className="bar-row">
+                  <div className="bar" title={`${formatPercent(row)} of protein, carbs, fat and fibre by weight`}>
+                    <div style={{ width: `${row.exact}%` }} />
+                  </div>
+                  <b className="pct">{formatPercent(row)}</b>
                 </div>
               </li>
             );
