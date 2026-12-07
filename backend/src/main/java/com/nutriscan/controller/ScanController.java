@@ -7,6 +7,7 @@ import com.nutriscan.service.UsdaNutritionService;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -21,6 +22,7 @@ import java.util.Set;
 public class ScanController {
 
     private static final Set<String> ALLOWED_TYPES = Set.of("image/jpeg", "image/png", "image/webp");
+    static final int MAX_FOOD_NAME_LENGTH = 60;
 
     private final ScanService scanService;
     private final FoodVisionService visionService;
@@ -42,6 +44,25 @@ public class ScanController {
             throw new IllegalArgumentException("Unsupported image type. Use JPEG, PNG or WebP.");
         }
         return scanService.scan(image.getBytes(), type);
+    }
+
+    @PostMapping(value = "/lookup", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public ScanResult lookup(@RequestBody LookupRequest request) {
+        return scanService.lookup(cleanFoodName(request.foodName()));
+    }
+
+    static String cleanFoodName(String name) {
+        String cleaned = name == null ? "" : name.replaceAll("[\\p{Cntrl}\"]", " ").replaceAll("\\s+", " ").trim();
+        if (cleaned.isEmpty()) {
+            throw new IllegalArgumentException("Type the name of the food.");
+        }
+        if (cleaned.length() > MAX_FOOD_NAME_LENGTH) {
+            throw new IllegalArgumentException("Keep the food name under " + MAX_FOOD_NAME_LENGTH + " characters.");
+        }
+        return cleaned;
+    }
+
+    public record LookupRequest(String foodName) {
     }
 
     @GetMapping("/health")

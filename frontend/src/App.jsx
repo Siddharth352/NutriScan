@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import CameraScanner from './components/CameraScanner.jsx';
 import NutritionResult from './components/NutritionResult.jsx';
-import { loadImageFile, resizeImage, scanImage } from './api.js';
+import { loadImageFile, lookupFood, resizeImage, scanImage } from './api.js';
 
 export default function App() {
   const [status, setStatus] = useState('idle'); // idle | scanning | done
@@ -35,6 +35,11 @@ export default function App() {
     }
   }
 
+  // Errors propagate so the correction form can show them in place.
+  async function correct(foodName) {
+    setResult(await lookupFood(foodName));
+  }
+
   function reset() {
     if (photo) URL.revokeObjectURL(photo);
     setPhoto(null);
@@ -60,7 +65,7 @@ export default function App() {
 
       <main>
         {status === 'done' && result ? (
-          <NutritionResult result={result} photo={photo} onReset={reset} />
+          <NutritionResult result={result} photo={photo} onReset={reset} onCorrect={correct} />
         ) : (
           <div>
             <CameraScanner

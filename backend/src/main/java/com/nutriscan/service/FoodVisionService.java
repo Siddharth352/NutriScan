@@ -37,6 +37,10 @@ public class FoodVisionService {
 
     private static final String SYSTEM_PROMPT = """
             You are a nutrition expert. Identify the main food item in the photo and estimate its nutrition.
+            Before naming it, check texture and surface, not just colour: lookalike foods are easy to confuse,
+            e.g. dry shreds or flakes (grated coconut, grated cheese) vs smooth and creamy (curd, yogurt),
+            loose grains (rice, semolina) vs paste or batter, crumbly (paneer, feta) vs firm (tofu).
+            If it could still be more than one food, pick the likeliest and lower confidence.
             Respond ONLY with a JSON object of this exact shape:
             {
               "isFood": boolean,
@@ -81,20 +85,32 @@ public class FoodVisionService {
     }
 
     public FoodIdentification identify(byte[] image, String mimeType) {
+        String dataUrl = "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(image);
+        return complete(List.of(
+                Map.of("type", "text", "text", "What food is this and what is its nutrition?"),
+                Map.of("type", "image_url", "image_url", Map.of("url", dataUrl, "detail", "low"))
+        ));
+    }
+
+    /** Used when the user corrects a wrong guess: no photo, so a typical single serving is assumed. */
+    public FoodIdentification identifyByName(String foodName) {
+        return complete(List.of(Map.of("type", "text", "text", """
+                There is no photo. The user says the food is: "%s".
+                Treat that as the food (set isFood=false only if it is not a food), assume one typical serving,
+                and estimate its nutrition.""".formatted(foodName))));
+    }
+
+    private FoodIdentification complete(List<Map<String, Object>> userContent) {
         if (!isConfigured()) {
             throw new IllegalStateException(
                     "Azure OpenAI is not configured. Set AZURE_OPENAI_ENDPOINT, or DEMO_MODE=true.");
         }
 
-        String dataUrl = "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(image);
         Map<String, Object> body = Map.of(
                 "model", config.deployment(),
                 "messages", List.of(
                         Map.of("role", "system", "content", buildSystemPrompt()),
-                        Map.of("role", "user", "content", List.of(
-                                Map.of("type", "text", "text", "What food is this and what is its nutrition?"),
-                                Map.of("type", "image_url", "image_url", Map.of("url", dataUrl, "detail", "low"))
-                        ))
+                        Map.of("role", "user", "content", userContent)
                 ),
                 "response_format", Map.of("type", "json_object"),
                 "reasoning_effort", config.reasoningEffort(),

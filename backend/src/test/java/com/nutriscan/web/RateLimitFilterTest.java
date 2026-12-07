@@ -59,6 +59,17 @@ class RateLimitFilterTest {
     }
 
     @Test
+    void lookup_sharesScanBudget() throws Exception {
+        var filter = new RateLimitFilter(1, 0, 0, Clock.fixed(START, ZoneOffset.UTC));
+        assertEquals(200, scan(filter, "1.1.1.1"));
+        var request = new MockHttpServletRequest("POST", "/api/lookup");
+        request.addHeader("X-Forwarded-For", "1.1.1.1");
+        var response = new MockHttpServletResponse();
+        filter.doFilter(request, response, new MockFilterChain());
+        assertEquals(429, response.getStatus());
+    }
+
+    @Test
     void formatWait_picksReadableUnit() {
         assertEquals("45s", RateLimitFilter.formatWait(45));
         assertEquals("30 min", RateLimitFilter.formatWait(1800));

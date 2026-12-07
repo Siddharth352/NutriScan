@@ -33,6 +33,51 @@ function formatPercent(row) {
   return row.pct === 0 && row.amount > 0 ? '<1%' : `${row.pct}%`;
 }
 
+function FixFood({ onCorrect, prompt }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  if (!open) {
+    return <button className="link" onClick={() => setOpen(true)}>{prompt}</button>;
+  }
+
+  async function submit(e) {
+    e.preventDefault();
+    if (!name.trim() || busy) return;
+    setBusy(true);
+    setError(null);
+    try {
+      await onCorrect(name.trim());
+      setOpen(false);
+      setName('');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form className="fix-food" onSubmit={submit}>
+      <input
+        autoFocus
+        value={name}
+        onChange={(e) => setName(e.target.value)}
+        placeholder="What is it? e.g. grated coconut"
+        maxLength={60}
+        aria-label="Food name"
+        disabled={busy}
+      />
+      <button className="primary" type="submit" disabled={busy || !name.trim()}>
+        {busy ? 'Searching…' : 'Search'}
+      </button>
+      {error && <div className="error">⚠️ {error}</div>}
+    </form>
+  );
+}
+
 const SWAP_GOALS = [
   { key: 'protein', goal: 'More protein', icon: '💪' },
   { key: 'fiber', goal: 'More fibre', icon: '🌾' },
@@ -77,7 +122,7 @@ function CalorieRing({ calories, split }) {
   );
 }
 
-export default function NutritionResult({ result, photo, onReset }) {
+export default function NutritionResult({ result, photo, onReset, onCorrect }) {
   const [basis, setBasis] = useState('serving');
 
   if (!result.isFood) {
@@ -86,6 +131,7 @@ export default function NutritionResult({ result, photo, onReset }) {
         {photo && <img className="thumb" src={photo} alt="Scanned item" />}
         <h2>That doesn't look like food</h2>
         <p className="tip">Try again with the item centred in the frame.</p>
+        <FixFood onCorrect={onCorrect} prompt="Or type what it is" />
         <button className="primary" onClick={onReset}>Scan again</button>
       </div>
     );
@@ -116,6 +162,7 @@ export default function NutritionResult({ result, photo, onReset }) {
           </div>
         </div>
       </div>
+      <FixFood key={result.foodName} onCorrect={onCorrect} prompt="Wrong food? Type it in" />
 
       <div className="summary">
         <CalorieRing calories={byKey.calories} split={result.macroSplit} />

@@ -16,10 +16,11 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.time.Clock;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Protects the Azure OpenAI bill without sign-in: caps scans per client IP per minute and per day,
+ * Protects the Azure OpenAI bill without sign-in: caps scans and lookups per client IP per minute and per day,
  * plus a global daily cap across all clients. Counters are in memory, so they reset on restart.
  */
 @Component
@@ -30,6 +31,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final long MINUTE_MS = 60_000;
     private static final long DAY_MS = 24 * 60 * MINUTE_MS;
     private static final int MAX_TRACKED_CLIENTS = 10_000;
+    // Both call Azure OpenAI, so they share one budget
+    private static final Set<String> LIMITED_PATHS = Set.of("/api/scan", "/api/lookup");
 
     private final int perMinute;
     private final int perDay;
@@ -55,7 +58,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
         boolean noLimits = perMinute <= 0 && perDay <= 0 && globalPerDay <= 0;
-        return noLimits || !"POST".equals(request.getMethod()) || !"/api/scan".equals(request.getRequestURI());
+        return noLimits || !"POST".equals(request.getMethod()) || !LIMITED_PATHS.contains(request.getRequestURI());
     }
 
     @Override

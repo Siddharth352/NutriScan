@@ -33,16 +33,24 @@ public class ScanService {
     }
 
     public ScanResult scan(byte[] image, String mimeType) {
-        FoodIdentification food = demoMode ? demoApple() : visionService.identify(image, mimeType);
+        return buildResult(demoMode ? demoApple() : visionService.identify(image, mimeType), "Scan");
+    }
+
+    /** Looks up a food the user typed in after a wrong guess. */
+    public ScanResult lookup(String foodName) {
+        return buildResult(demoMode ? demoApple() : visionService.identifyByName(foodName), "Lookup");
+    }
+
+    private ScanResult buildResult(FoodIdentification food, String kind) {
         if (!food.isFood()) {
-            log.info("Scan: not food");
+            log.info("{}: not food", kind);
             return ScanResult.notFood(food.description());
         }
 
         String searchTerm = food.usdaSearchTerm() != null ? food.usdaSearchTerm() : food.foodName();
         Optional<Map<NutrientType, Double>> usda = usdaService.lookup(searchTerm);
         String source = usda.isPresent() ? "USDA FoodData Central" : demoMode ? "Demo data" : "AI estimate";
-        log.info("Scan: food=\"{}\" confidence={} source={}", food.foodName(), food.confidence(), source);
+        log.info("{}: food=\"{}\" confidence={} source={}", kind, food.foodName(), food.confidence(), source);
         return calculator.build(food, usda.orElseGet(() -> fromAi(food.per100g())), source);
     }
 
