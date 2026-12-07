@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import CameraScanner from './components/CameraScanner.jsx';
 import NutritionResult from './components/NutritionResult.jsx';
+import { TodayBar, TodaySheet } from './components/TodayTracker.jsx';
+import { useTodayLog } from './today.js';
 import { loadImageFile, lookupFood, resizeImage, scanImage } from './api.js';
 
 export default function App() {
@@ -8,6 +10,26 @@ export default function App() {
   const [result, setResult] = useState(null);
   const [photo, setPhoto] = useState(null);
   const [error, setError] = useState(null);
+  const today = useTodayLog();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [pending, setPending] = useState(null);
+  const [addedResult, setAddedResult] = useState(null);
+
+  function openAdd(entry) {
+    setPending(entry);
+    setSheetOpen(true);
+  }
+
+  function closeSheet() {
+    setSheetOpen(false);
+    setPending(null);
+  }
+
+  function confirmAdd(entry) {
+    today.add(entry);
+    setAddedResult(result);
+    closeSheet();
+  }
 
   async function analyze(source) {
     setError(null);
@@ -65,9 +87,18 @@ export default function App() {
 
       <main>
         {status === 'done' && result ? (
-          <NutritionResult result={result} photo={photo} onReset={reset} onCorrect={correct} />
+          <NutritionResult
+            result={result}
+            photo={photo}
+            onReset={reset}
+            onCorrect={correct}
+            onAddToday={openAdd}
+            added={addedResult === result}
+            onOpenToday={() => setSheetOpen(true)}
+          />
         ) : (
           <div>
+            <TodayBar items={today.items} onOpen={() => setSheetOpen(true)} />
             <CameraScanner
               onCapture={analyze}
               onFile={analyzeFile}
@@ -79,6 +110,16 @@ export default function App() {
           </div>
         )}
       </main>
+
+      {sheetOpen && (
+        <TodaySheet
+          items={today.items}
+          pending={pending}
+          onConfirm={confirmAdd}
+          onRemove={today.remove}
+          onClose={closeSheet}
+        />
+      )}
 
       <footer>≈ estimates · not medical advice</footer>
     </div>

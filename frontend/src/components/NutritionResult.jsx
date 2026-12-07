@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { toEntry } from '../today.js';
 
 // Fibre is part of total carbs, so carbs are shown net of fibre to keep the four shares adding up to 100%.
 function macroBreakdown(byKey) {
@@ -163,7 +164,7 @@ function BurnCard({ calories }) {
   );
 }
 
-export default function NutritionResult({ result, photo, onReset, onCorrect }) {
+export default function NutritionResult({ result, photo, onReset, onCorrect, onAddToday, added, onOpenToday }) {
   const [basis, setBasis] = useState('serving');
 
   if (!result.isFood) {
@@ -227,6 +228,14 @@ export default function NutritionResult({ result, photo, onReset, onCorrect }) {
           })}
         </ul>
       </div>
+
+      {added ? (
+        <button className="add-today added" onClick={onOpenToday}>✓ Added to today · view</button>
+      ) : (
+        <button className="add-today" onClick={() => onAddToday(toEntry(result, nutrients, basis))}>
+          ＋ Add to today
+        </button>
+      )}
 
       {highest && (
         <div className="highest">
