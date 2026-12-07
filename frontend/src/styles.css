@@ -164,6 +164,22 @@ footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 24p
 .daily small.note { color: var(--muted); font-weight: 500; margin-top: 2px; }
 .daily strong { font-size: 1.05rem; }
 
+.burn {
+  margin-top: 12px; padding: 16px 18px; border-radius: 20px;
+  background: linear-gradient(135deg, #dcfce7, #e0f2fe);
+}
+.burn-top { display: flex; align-items: center; gap: 14px; }
+.burn-icon { font-size: 1.8rem; }
+.burn small { display: block; color: #15803d; font-weight: 600; }
+.burn strong { font-size: 1.3rem; }
+.burn-row { display: flex; gap: 8px; margin-top: 12px; }
+.burn-row span {
+  flex: 1 1 0; min-width: 0; text-align: center; background: #fff; border-radius: 12px;
+  padding: 8px 4px; font-size: 0.8rem; font-weight: 600; color: #334155;
+}
+.burn-row b { display: block; font-size: 1rem; color: var(--text); white-space: nowrap; }
+.burn small.burn-note { color: var(--muted); font-weight: 500; font-size: 0.75rem; margin-top: 8px; }
+
 .swap {
   display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 16px 18px; border-radius: 20px;
   background: linear-gradient(135deg, #ede9fe, #e0f2fe);

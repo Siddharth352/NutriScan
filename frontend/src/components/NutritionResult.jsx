@@ -122,6 +122,47 @@ function CalorieRing({ calories, split }) {
   );
 }
 
+// Fixed averages for a ~70 kg adult; no AI or network call needed.
+const STEPS_PER_KCAL = 25;
+const BURN_ACTIVITIES = [
+  { label: 'walking', kcalPerMin: 4 },
+  { label: 'jogging', kcalPerMin: 9 },
+  { label: 'cycling', kcalPerMin: 10 },
+];
+
+function formatMinutes(min) {
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  const m = min % 60;
+  return m ? `${h} h ${m} min` : `${h} h`;
+}
+
+function BurnCard({ calories }) {
+  const kcal = Math.round(calories?.amount ?? 0);
+  if (kcal <= 0) return null;
+  const steps = Math.max(100, Math.round((kcal * STEPS_PER_KCAL) / 100) * 100);
+  return (
+    <div className="burn">
+      <div className="burn-top">
+        <span className="burn-icon" aria-hidden="true">👟</span>
+        <div>
+          <small>To burn {kcal} kcal</small>
+          <strong>≈ {steps.toLocaleString()} steps</strong>
+        </div>
+      </div>
+      <div className="burn-row">
+        {BURN_ACTIVITIES.map((a) => (
+          <span key={a.label}>
+            <b>{formatMinutes(Math.max(1, Math.round(kcal / a.kcalPerMin)))}</b>
+            {a.label}
+          </span>
+        ))}
+      </div>
+      <small className="burn-note">Estimate for an average adult</small>
+    </div>
+  );
+}
+
 export default function NutritionResult({ result, photo, onReset, onCorrect }) {
   const [basis, setBasis] = useState('serving');
 
@@ -209,6 +250,8 @@ export default function NutritionResult({ result, photo, onReset, onCorrect }) {
           </div>
         </div>
       )}
+
+      <BurnCard calories={byKey.calories} />
 
       {swaps.length > 0 && (
         <div className="swap">
