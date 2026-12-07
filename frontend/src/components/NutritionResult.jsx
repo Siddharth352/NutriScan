@@ -249,6 +249,8 @@ export default function NutritionResult({ result, photo, onReset, onCorrect, onA
         </div>
       )}
 
+      <BurnCard calories={byKey.calories} />
+
       {result.dailyIntake && (
         <div className="daily">
           <span className="target" aria-hidden="true">🎯</span>
@@ -259,8 +261,6 @@ export default function NutritionResult({ result, photo, onReset, onCorrect, onA
           </div>
         </div>
       )}
-
-      <BurnCard calories={byKey.calories} />
 
       {swaps.length > 0 && (
         <div className="swap">
