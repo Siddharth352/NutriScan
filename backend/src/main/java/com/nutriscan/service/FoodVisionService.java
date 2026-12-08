@@ -57,7 +57,7 @@ public class FoodVisionService {
               "description": "max 8 words describing what you see",
               "servingDescription": "typical serving visible in the photo, e.g. '1 medium apple'",
               "servingGrams": number,
-              "components": [{ "name": "short name of one visible food", "grams": number }],
+              "components": [{ "name": "short name of one visible food", "grams": number, "count": number }],
               "per100g": { %s },
               "highlights": ["1-3 fitness tags, max 3 words each, e.g. 'Low calorie', 'Pre-workout fuel'"],
               "healthTip": "one fitness tip, max 10 words",
@@ -71,6 +71,8 @@ public class FoodVisionService {
             }
             All per100g values are numbers per 100 g of edible portion, using these units: %s.
             components has one entry for a single food; for a meal its grams add up to servingGrams.
+            Identical pieces are ONE component: 3 apples is {"name": "Apple", "grams": 546, "count": 3}
+            with grams as their total; count is 1 for foods that aren't countable pieces (rice, dal, salad).
             For each healthierSwaps goal use an empty string if this food is already one of the best choices for it.
             If the image is not food, set isFood=false, explain in description, and use 0 / empty values elsewhere.
             For packaged foods, identify the product type generically. Never include markdown.

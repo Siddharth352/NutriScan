@@ -1,6 +1,7 @@
 package com.nutriscan.service;
 
 import com.nutriscan.model.FoodIdentification;
+import com.nutriscan.model.MealComponent;
 import com.nutriscan.model.Nutrient;
 import com.nutriscan.model.NutrientType;
 import com.nutriscan.model.ScanResult;
@@ -51,7 +52,7 @@ public class NutritionCalculator {
                 food.dailyIntakeNote(),
                 food.healthierSwaps(),
                 source,
-                food.components() == null ? List.of() : food.components()
+                MealComponent.mergeDuplicates(food.components())
         );
     }
 

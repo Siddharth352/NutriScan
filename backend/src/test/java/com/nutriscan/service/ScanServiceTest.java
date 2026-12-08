@@ -45,6 +45,18 @@ class ScanServiceTest {
         assertEquals("USDA FoodData Central", service.scan(new byte[0], "image/jpeg").nutritionSource());
     }
 
+    @Test
+    void scan_sameFoodRepeated_mergesIntoOneCountedComponentAndUsesUsda() {
+        when(vision.identify(new byte[0], "image/jpeg")).thenReturn(food(List.of(
+                new MealComponent("Apple", 180), new MealComponent("apple ", 170), new MealComponent("Apple", 190))));
+        when(usda.lookup("test")).thenReturn(Optional.of(Map.of(NutrientType.PROTEIN, 0.3)));
+
+        ScanResult result = service.scan(new byte[0], "image/jpeg");
+
+        assertEquals("USDA FoodData Central", result.nutritionSource());
+        assertEquals(List.of(new MealComponent("Apple", 540, 3)), result.components());
+    }
+
     private static FoodIdentification food(List<MealComponent> components) {
         return new FoodIdentification(true, "Test", "test", 1, "", "1 plate", 270,
                 Map.of("protein", 5.0), List.of(), "", null, null, null, components);

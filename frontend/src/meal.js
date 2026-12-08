@@ -19,6 +19,31 @@ function dominantMacro(protein, carbs, fat, labels) {
   return carbs >= fat ? labels.carbohydrates : labels.fat;
 }
 
+// "Apples" and "apple" are the same food.
+const foodKey = (name) => name.trim().toLowerCase().replace(/s$/, '');
+
+export const countLabel = (name, count) => (count > 1 ? `${name} ×${count}` : name);
+
+/** How many pieces one result covers, e.g. 3 for a photo of three apples. */
+export const pieceCount = (item) => (item.components?.length === 1 ? item.components[0].count ?? 1 : 1);
+
+/**
+ * Folds repeated foods into one row each: [{ name, grams, count, indices }].
+ * `indices` keeps each entry's `index` (null for scanned items) so one piece can be removed later.
+ */
+export function groupItems(entries) {
+  const groups = new Map();
+  for (const { name, grams, count = 1, index = null } of entries) {
+    const key = foodKey(name);
+    const group = groups.get(key) ?? { name, grams: 0, count: 0, indices: [] };
+    group.grams += grams;
+    group.count += count;
+    group.indices.push(index);
+    groups.set(key, group);
+  }
+  return [...groups.values()];
+}
+
 /**
  * Combines a scanned food with items the user added (e.g. a scoop of protein stirred into oats).
  * Amounts and % daily values scale linearly with weight, so the meal is the sum of its servings.
@@ -51,7 +76,9 @@ export function combineMeal(main, extras) {
 
   return {
     ...main,
-    foodName: [main.foodName, ...extras.map((e) => e.foodName)].join(' + '),
+    foodName: groupItems(items.map((item) => ({ name: item.foodName, grams: item.servingGrams, count: pieceCount(item) })))
+      .map((g) => countLabel(g.name, g.count))
+      .join(' + '),
     servingGrams: round(grams),
     perServing,
     per100g,

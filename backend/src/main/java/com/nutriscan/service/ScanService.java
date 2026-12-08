@@ -49,7 +49,8 @@ public class ScanService {
         }
 
         // USDA has one entry per food, so a mixed plate would be priced as just one of its items.
-        boolean mixed = food.components() != null && food.components().size() > 1;
+        // Several of the same food (e.g. 3 apples) still counts as one.
+        boolean mixed = MealComponent.mergeDuplicates(food.components()).size() > 1;
         String searchTerm = food.usdaSearchTerm() != null ? food.usdaSearchTerm() : food.foodName();
         Optional<Map<NutrientType, Double>> usda = mixed ? Optional.empty() : usdaService.lookup(searchTerm);
         String source = usda.isPresent() ? "USDA FoodData Central" : demoMode ? "Demo data" : "AI estimate";

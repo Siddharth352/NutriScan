@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { toEntry } from '../today.js';
+import { countLabel, groupItems, pieceCount } from '../meal.js';
 
 // Fibre is part of total carbs, so carbs are shown net of fibre to keep the four shares adding up to 100%.
 function macroBreakdown(byKey) {
@@ -194,24 +195,28 @@ function MealItems({ parts, onRemove }) {
   const [main, ...extras] = parts;
   // A scanned plate arrives with its own components; only items the user added can be removed.
   const scanned = main.components?.length > 1
-    ? main.components.map((c) => ({ foodName: c.name, servingGrams: Math.round(c.grams) }))
-    : [main];
-  if (scanned.length + extras.length < 2) return null;
+    ? main.components.map((c) => ({ name: c.name, grams: c.grams, count: c.count ?? 1 }))
+    : [{ name: main.foodName, grams: main.servingGrams, count: pieceCount(main) }];
+  const rows = groupItems([
+    ...scanned,
+    ...extras.map((e, i) => ({ name: e.foodName, grams: e.servingGrams, index: i })),
+  ]);
+  if (rows.length < 2 && rows[0]?.count < 2) return null;
   return (
     <ul className="meal-items" aria-label="In this meal">
-      {scanned.map((part, i) => (
-        <li key={`s${i}-${part.foodName}`} className="fixed">
-          <span>{part.foodName}</span>
-          <b>{part.servingGrams} g</b>
-        </li>
-      ))}
-      {extras.map((part, i) => (
-        <li key={`e${i}-${part.foodName}`}>
-          <span>{part.foodName}</span>
-          <b>{part.servingGrams} g</b>
-          <button onClick={() => onRemove(i)} aria-label={`Remove ${part.foodName}`}>×</button>
-        </li>
-      ))}
+      {rows.map((row) => {
+        const added = row.indices.filter((i) => i !== null);
+        const label = countLabel(row.name, row.count);
+        return (
+          <li key={row.name} className={added.length ? undefined : 'fixed'}>
+            <span>{label}</span>
+            <b>{Math.round(row.grams)} g</b>
+            {added.length > 0 && (
+              <button onClick={() => onRemove(added[added.length - 1])} aria-label={`Remove one ${row.name}`}>×</button>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }
