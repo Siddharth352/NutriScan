@@ -34,23 +34,25 @@ function formatPercent(row) {
   return row.pct === 0 && row.amount > 0 ? '<1%' : `${row.pct}%`;
 }
 
-function FixFood({ onCorrect, prompt }) {
+function FoodPrompt({
+  onSubmit, prompt, placeholder, action, busyLabel = 'Searching…', triggerClass = 'link', picks,
+}) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
 
   if (!open) {
-    return <button className="link" onClick={() => setOpen(true)}>{prompt}</button>;
+    return <button className={triggerClass} onClick={() => setOpen(true)}>{prompt}</button>;
   }
 
-  async function submit(e) {
-    e.preventDefault();
-    if (!name.trim() || busy) return;
+  async function send(value) {
+    if (!value.trim() || busy) return;
+    setName(value);
     setBusy(true);
     setError(null);
     try {
-      await onCorrect(name.trim());
+      await onSubmit(value.trim());
       setOpen(false);
       setName('');
     } catch (err) {
@@ -60,24 +62,46 @@ function FixFood({ onCorrect, prompt }) {
     }
   }
 
+  function submit(e) {
+    e.preventDefault();
+    send(name);
+  }
+
   return (
     <form className="fix-food" onSubmit={submit}>
       <input
         autoFocus
         value={name}
         onChange={(e) => setName(e.target.value)}
-        placeholder="What is it? e.g. grated coconut"
+        placeholder={placeholder}
         maxLength={60}
         aria-label="Food name"
         disabled={busy}
       />
       <button className="primary" type="submit" disabled={busy || !name.trim()}>
-        {busy ? 'Searching…' : 'Search'}
+        {busy ? busyLabel : action}
       </button>
+      {picks && (
+        <div className="quick-picks">
+          {picks.map((p) => (
+            <button key={p.label} type="button" disabled={busy} onClick={() => send(p.query)}>
+              <span aria-hidden="true">{p.icon}</span> {p.label}
+            </button>
+          ))}
+        </div>
+      )}
       {error && <div className="error">⚠️ {error}</div>}
     </form>
   );
 }
+
+const QUICK_PICKS = [
+  { icon: '💪', label: 'Whey', query: '1 scoop whey protein' },
+  { icon: '🥛', label: 'Milk', query: '1 cup milk' },
+  { icon: '🍯', label: 'Honey', query: '1 tbsp honey' },
+  { icon: '🥜', label: 'Peanut butter', query: '1 tbsp peanut butter' },
+  { icon: '🍌', label: 'Banana', query: '1 medium banana' },
+];
 
 const SWAP_GOALS = [
   { key: 'protein', goal: 'More protein', icon: '💪' },
@@ -164,7 +188,37 @@ function BurnCard({ calories }) {
   );
 }
 
-export default function NutritionResult({ result, photo, onReset, onCorrect, onAddToday, added, onOpenToday }) {
+const FIX_PLACEHOLDER = 'What is it? e.g. grated coconut';
+
+function MealItems({ parts, onRemove }) {
+  const [main, ...extras] = parts;
+  // A scanned plate arrives with its own components; only items the user added can be removed.
+  const scanned = main.components?.length > 1
+    ? main.components.map((c) => ({ foodName: c.name, servingGrams: Math.round(c.grams) }))
+    : [main];
+  if (scanned.length + extras.length < 2) return null;
+  return (
+    <ul className="meal-items" aria-label="In this meal">
+      {scanned.map((part, i) => (
+        <li key={`s${i}-${part.foodName}`} className="fixed">
+          <span>{part.foodName}</span>
+          <b>{part.servingGrams} g</b>
+        </li>
+      ))}
+      {extras.map((part, i) => (
+        <li key={`e${i}-${part.foodName}`}>
+          <span>{part.foodName}</span>
+          <b>{part.servingGrams} g</b>
+          <button onClick={() => onRemove(i)} aria-label={`Remove ${part.foodName}`}>×</button>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export default function NutritionResult({
+  result, parts = [result], photo, onReset, onCorrect, onAddExtra, onRemoveExtra, onAddToday, added, onOpenToday,
+}) {
   const [basis, setBasis] = useState('serving');
 
   if (!result.isFood) {
@@ -173,7 +227,7 @@ export default function NutritionResult({ result, photo, onReset, onCorrect, onA
         {photo && <img className="thumb" src={photo} alt="Scanned item" />}
         <h2>That doesn't look like food</h2>
         <p className="tip">Try again with the item centred in the frame.</p>
-        <FixFood onCorrect={onCorrect} prompt="Or type what it is" />
+        <FoodPrompt onSubmit={onCorrect} prompt="Or type what it is" placeholder={FIX_PLACEHOLDER} action="Search" />
         <button className="primary" onClick={onReset}>Scan again</button>
       </div>
     );
@@ -196,7 +250,7 @@ export default function NutritionResult({ result, photo, onReset, onCorrect, onA
           <h2>{result.foodName}</h2>
           <div className="basis" role="tablist">
             <button className={basis === 'serving' ? 'active' : ''} onClick={() => setBasis('serving')}>
-              Serving · {result.servingGrams} g
+              {parts.length > 1 || parts[0].components?.length > 1 ? 'Meal' : 'Serving'} · {result.servingGrams} g
             </button>
             <button className={basis === '100g' ? 'active' : ''} onClick={() => setBasis('100g')}>
               per 100 g
@@ -204,7 +258,27 @@ export default function NutritionResult({ result, photo, onReset, onCorrect, onA
           </div>
         </div>
       </div>
-      <FixFood key={result.foodName} onCorrect={onCorrect} prompt="Wrong food? Type it in" />
+      <MealItems parts={parts} onRemove={onRemoveExtra} />
+      <div className="meal-actions">
+        <FoodPrompt
+          key={`add-${parts.length}`}
+          onSubmit={onAddExtra}
+          prompt={<><i aria-hidden="true">＋</i>Add to this meal</>}
+          triggerClass="add-meal"
+          placeholder="e.g. 1 scoop whey protein"
+          action="Add"
+          busyLabel="Adding…"
+          picks={QUICK_PICKS}
+        />
+        <FoodPrompt
+          key={`fix-${parts[0].foodName}`}
+          onSubmit={onCorrect}
+          prompt="Wrong food?"
+          triggerClass="link subtle"
+          placeholder={FIX_PLACEHOLDER}
+          action="Search"
+        />
+      </div>
 
       <div className="summary">
         <CalorieRing calories={byKey.calories} split={result.macroSplit} />

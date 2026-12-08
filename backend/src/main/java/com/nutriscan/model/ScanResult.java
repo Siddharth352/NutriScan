@@ -19,7 +19,8 @@ public record ScanResult(
         String dailyIntake,
         String dailyIntakeNote,
         HealthierSwaps healthierSwaps,
-        String nutritionSource
+        String nutritionSource,
+        List<MealComponent> components
 ) {
     /** Share of calories coming from each macronutrient, in percent. */
     public record MacroSplit(double proteinPercent, double carbsPercent, double fatPercent) {
@@ -27,6 +28,6 @@ public record ScanResult(
 
     public static ScanResult notFood(String description) {
         return new ScanResult(false, null, 0, description, null, 0, List.of(), List.of(),
-                null, null, List.of(), List.of(), null, null, null, null, null);
+                null, null, List.of(), List.of(), null, null, null, null, null, List.of());
     }
 }

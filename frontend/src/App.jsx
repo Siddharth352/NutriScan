@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import CameraScanner from './components/CameraScanner.jsx';
 import NutritionResult from './components/NutritionResult.jsx';
 import { TodayBar, TodaySheet } from './components/TodayTracker.jsx';
 import { useTodayLog } from './today.js';
+import { combineMeal } from './meal.js';
 import { loadImageFile, lookupFood, resizeImage, scanImage } from './api.js';
 
 export default function App() {
   const [status, setStatus] = useState('idle'); // idle | scanning | done
   const [result, setResult] = useState(null);
+  const [extras, setExtras] = useState([]);
+  const meal = useMemo(() => (result?.isFood ? combineMeal(result, extras) : result), [result, extras]);
   const [photo, setPhoto] = useState(null);
   const [error, setError] = useState(null);
   const today = useTodayLog();
@@ -27,7 +30,7 @@ export default function App() {
 
   function confirmAdd(entry) {
     today.add(entry);
-    setAddedResult(result);
+    setAddedResult(meal);
     closeSheet();
   }
 
@@ -38,6 +41,7 @@ export default function App() {
       const blob = await resizeImage(source);
       setPhoto(URL.createObjectURL(blob));
       setResult(await scanImage(blob));
+      setExtras([]);
       setStatus('done');
     } catch (e) {
       setError(e.message);
@@ -62,10 +66,21 @@ export default function App() {
     setResult(await lookupFood(foodName));
   }
 
+  async function addExtra(foodName) {
+    const item = await lookupFood(foodName);
+    if (!item.isFood) throw new Error("That doesn't look like a food.");
+    setExtras((list) => [...list, item]);
+  }
+
+  function removeExtra(index) {
+    setExtras((list) => list.filter((_, i) => i !== index));
+  }
+
   function reset() {
     if (photo) URL.revokeObjectURL(photo);
     setPhoto(null);
     setResult(null);
+    setExtras([]);
     setStatus('idle');
   }
 
@@ -86,14 +101,17 @@ export default function App() {
       </header>
 
       <main>
-        {status === 'done' && result ? (
+        {status === 'done' && meal ? (
           <NutritionResult
-            result={result}
+            result={meal}
+            parts={result.isFood ? [result, ...extras] : [result]}
             photo={photo}
             onReset={reset}
             onCorrect={correct}
+            onAddExtra={addExtra}
+            onRemoveExtra={removeExtra}
             onAddToday={openAdd}
-            added={addedResult === result}
+            added={addedResult === meal}
             onOpenToday={() => setSheetOpen(true)}
           />
         ) : (

@@ -3,6 +3,7 @@ package com.nutriscan.service;
 import com.nutriscan.config.NutriScanProperties;
 import com.nutriscan.model.FoodIdentification;
 import com.nutriscan.model.HealthierSwaps;
+import com.nutriscan.model.MealComponent;
 import com.nutriscan.model.NutrientType;
 import com.nutriscan.model.ScanResult;
 import org.slf4j.Logger;
@@ -47,8 +48,10 @@ public class ScanService {
             return ScanResult.notFood(food.description());
         }
 
+        // USDA has one entry per food, so a mixed plate would be priced as just one of its items.
+        boolean mixed = food.components() != null && food.components().size() > 1;
         String searchTerm = food.usdaSearchTerm() != null ? food.usdaSearchTerm() : food.foodName();
-        Optional<Map<NutrientType, Double>> usda = usdaService.lookup(searchTerm);
+        Optional<Map<NutrientType, Double>> usda = mixed ? Optional.empty() : usdaService.lookup(searchTerm);
         String source = usda.isPresent() ? "USDA FoodData Central" : demoMode ? "Demo data" : "AI estimate";
         log.info("{}: food=\"{}\" confidence={} source={}", kind, food.foodName(), food.confidence(), source);
         return calculator.build(food, usda.orElseGet(() -> fromAi(food.per100g())), source);
@@ -91,7 +94,8 @@ public class ScanService {
                 "Eat the skin — that's where the fiber is.",
                 "1-2 medium apples (180-360 g)",
                 "Natural sugars add up; mix with other fruits",
-                new HealthierSwaps("Greek yogurt with apple: 10x protein", "Pear: 2x the fibre", "Kiwi: 20x vitamin C")
+                new HealthierSwaps("Greek yogurt with apple: 10x protein", "Pear: 2x the fibre", "Kiwi: 20x vitamin C"),
+                List.of(new MealComponent("Apple", 182))
         );
     }
 }

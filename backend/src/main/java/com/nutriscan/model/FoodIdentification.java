@@ -17,6 +17,7 @@ public record FoodIdentification(
         String healthTip,
         String dailyIntake,
         String dailyIntakeNote,
-        HealthierSwaps healthierSwaps
+        HealthierSwaps healthierSwaps,
+        List<MealComponent> components
 ) {
 }

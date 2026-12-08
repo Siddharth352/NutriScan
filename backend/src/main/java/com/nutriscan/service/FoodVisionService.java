@@ -36,7 +36,14 @@ public class FoodVisionService {
     private static final Logger log = LoggerFactory.getLogger(FoodVisionService.class);
 
     private static final String SYSTEM_PROMPT = """
-            You are a nutrition expert. Identify the main food item in the photo and estimate its nutrition.
+            You are a nutrition expert. Identify the food in the photo and estimate its nutrition.
+            If it shows several different foods eaten together (a fruit bowl, salad, thali, plate, a bowl with
+            toppings), treat them as one meal. Scan the whole photo, edges included, and list every distinct
+            food as its own component, with grams from its visible amount: each fruit in a fruit bowl, each
+            vegetable in a salad, each dish on a thali, plus toppings, nuts, seeds, sauces and drizzles.
+            Never merge them into a generic entry like 'Mixed fruit'. Name a meal of up to 3 items after them
+            (e.g. 'Rice, dal and curd'), otherwise after the dish (e.g. 'Fruit bowl'), and give servingGrams
+            and per100g for the whole meal combined.
             Before naming it, check texture and surface, not just colour: lookalike foods are easy to confuse,
             e.g. dry shreds or flakes (grated coconut, grated cheese) vs smooth and creamy (curd, yogurt),
             loose grains (rice, semolina) vs paste or batter, crumbly (paneer, feta) vs firm (tofu).
@@ -50,6 +57,7 @@ public class FoodVisionService {
               "description": "max 8 words describing what you see",
               "servingDescription": "typical serving visible in the photo, e.g. '1 medium apple'",
               "servingGrams": number,
+              "components": [{ "name": "short name of one visible food", "grams": number }],
               "per100g": { %s },
               "highlights": ["1-3 fitness tags, max 3 words each, e.g. 'Low calorie', 'Pre-workout fuel'"],
               "healthTip": "one fitness tip, max 10 words",
@@ -62,6 +70,7 @@ public class FoodVisionService {
               }
             }
             All per100g values are numbers per 100 g of edible portion, using these units: %s.
+            components has one entry for a single food; for a meal its grams add up to servingGrams.
             For each healthierSwaps goal use an empty string if this food is already one of the best choices for it.
             If the image is not food, set isFood=false, explain in description, and use 0 / empty values elsewhere.
             For packaged foods, identify the product type generically. Never include markdown.
@@ -88,7 +97,8 @@ public class FoodVisionService {
         String dataUrl = "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(image);
         return complete(List.of(
                 Map.of("type", "text", "text", "What food is this and what is its nutrition?"),
-                Map.of("type", "image_url", "image_url", Map.of("url", dataUrl, "detail", "low"))
+                // low detail is a 512 px thumbnail, too coarse to tell apart small items in a bowl or plate
+                Map.of("type", "image_url", "image_url", Map.of("url", dataUrl, "detail", "high"))
         ));
     }
 
@@ -96,7 +106,8 @@ public class FoodVisionService {
     public FoodIdentification identifyByName(String foodName) {
         return complete(List.of(Map.of("type", "text", "text", """
                 There is no photo. The user says the food is: "%s".
-                Treat that as the food (set isFood=false only if it is not a food), assume one typical serving,
+                Treat that as the food (set isFood=false only if it is not a food). Use the amount the user
+                gave (e.g. '1 scoop', '2 tbsp') as the serving, otherwise assume one typical serving,
                 and estimate its nutrition.""".formatted(foodName))));
     }
 

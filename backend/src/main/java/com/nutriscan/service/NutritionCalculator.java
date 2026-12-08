@@ -50,7 +50,8 @@ public class NutritionCalculator {
                 food.dailyIntake(),
                 food.dailyIntakeNote(),
                 food.healthierSwaps(),
-                source
+                source,
+                food.components() == null ? List.of() : food.components()
         );
     }
 
