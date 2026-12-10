@@ -2,7 +2,9 @@ import { useMemo, useState } from 'react';
 import CameraScanner from './components/CameraScanner.jsx';
 import NutritionResult from './components/NutritionResult.jsx';
 import { TodayBar, TodaySheet } from './components/TodayTracker.jsx';
+import GoalSheet from './components/GoalSheet.jsx';
 import { useTodayLog } from './today.js';
+import { useGoal } from './goals.js';
 import { combineMeal } from './meal.js';
 import { loadImageFile, lookupFood, resizeImage, scanImage } from './api.js';
 
@@ -17,6 +19,18 @@ export default function App() {
   const [sheetOpen, setSheetOpen] = useState(false);
   const [pending, setPending] = useState(null);
   const [addedResult, setAddedResult] = useState(null);
+  const goal = useGoal();
+  const [goalOpen, setGoalOpen] = useState(false);
+
+  function editGoal() {
+    closeSheet();
+    setGoalOpen(true);
+  }
+
+  function saveGoal(value) {
+    goal.save(value);
+    setGoalOpen(false);
+  }
 
   function openAdd(entry) {
     setPending(entry);
@@ -116,7 +130,13 @@ export default function App() {
           />
         ) : (
           <div>
-            <TodayBar items={today.items} onOpen={() => setSheetOpen(true)} />
+            <TodayBar
+              items={today.items}
+              goal={goal.goal}
+              targets={goal.targets}
+              onOpen={() => setSheetOpen(true)}
+              onEditGoal={editGoal}
+            />
             <CameraScanner
               onCapture={analyze}
               onFile={analyzeFile}
@@ -132,12 +152,17 @@ export default function App() {
       {sheetOpen && (
         <TodaySheet
           items={today.items}
+          goal={goal.goal}
+          targets={goal.targets}
           pending={pending}
           onConfirm={confirmAdd}
           onRemove={today.remove}
           onClose={closeSheet}
+          onEditGoal={editGoal}
         />
       )}
+
+      {goalOpen && <GoalSheet goal={goal.goal} onSave={saveGoal} onClose={() => setGoalOpen(false)} />}
 
       <footer>≈ estimates · not medical advice</footer>
     </div>

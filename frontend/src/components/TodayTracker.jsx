@@ -1,38 +1,10 @@
 import { useEffect, useState } from 'react';
-import { CALORIE_TARGET, MICRO_LABELS, totals, withGrams } from '../today.js';
+import { MICRO_LABELS, totals, withGrams } from '../today.js';
+import { goalByKey, proteinTip } from '../goals.js';
 
 const pct = (value, max) => `${Math.min(100, (value / max) * 100)}%`;
 
-export function TodayBar({ items, onOpen }) {
-  const t = totals(items);
-  return (
-    <button className="tbar" onClick={onOpen} aria-label="Open today's intake">
-      <div className="tbar-top">
-        <span>Today · {t.calories.toLocaleString()} kcal</span>
-        <small>{items.length ? `of ${CALORIE_TARGET.toLocaleString()}` : 'nothing logged yet'}</small>
-      </div>
-      <div className="track"><i style={{ width: pct(t.calories, CALORIE_TARGET) }} /></div>
-      <div className="tbar-macros">
-        {t.macros.slice(0, 3).map((m) => (
-          <span key={m.key}>
-            <i className="dot" style={{ background: m.color }} />
-            {m.label} <b>{m.amount}g</b>
-          </span>
-        ))}
-      </div>
-    </button>
-  );
-}
-
-// With a pending entry the sheet previews totals including it and asks for confirmation.
-export function TodaySheet({ items, pending: estimate, onConfirm, onRemove, onClose }) {
-  const [grams, setGrams] = useState(estimate?.grams ?? 0);
-  const valid = grams > 0 && grams <= 5000;
-  const pending = estimate && withGrams(estimate, valid ? grams : estimate.grams);
-  const step = (delta) => setGrams((g) => Math.min(5000, Math.max(5, Math.round((Number(g) || 0) + delta))));
-  const shown = pending ? [...items, pending] : items;
-  const t = totals(shown);
-
+export function useSheet(onClose) {
   useEffect(() => {
     const onKey = (e) => e.key === 'Escape' && onClose();
     document.addEventListener('keydown', onKey);
@@ -42,6 +14,67 @@ export function TodaySheet({ items, pending: estimate, onConfirm, onRemove, onCl
       document.body.style.overflow = '';
     };
   }, [onClose]);
+}
+
+export function GoalChip({ goal, onClick }) {
+  if (!goal) {
+    return <button className="goal-chip empty" onClick={onClick}>🎯 Set your goal</button>;
+  }
+  const g = goalByKey(goal.goal);
+  return (
+    <button className="goal-chip" onClick={onClick} aria-label={`Goal: ${g.label}, ${goal.weight} kg. Edit`}>
+      {g.emoji} {g.label} · {goal.weight} kg <span aria-hidden="true">✎</span>
+    </button>
+  );
+}
+
+export function TodayBar({ items, goal, targets, onOpen, onEditGoal }) {
+  const t = totals(items, targets);
+  return (
+    <div className="tbar">
+      <div className="tbar-top">
+        <button className="tbar-title" onClick={onOpen} aria-label="Open today's intake">
+          Today · {t.calories.toLocaleString()} <small>/ {t.calorieTarget.toLocaleString()} kcal</small>
+        </button>
+        <GoalChip goal={goal} onClick={onEditGoal} />
+      </div>
+      <button className="tbar-body" onClick={onOpen} tabIndex={-1} aria-hidden="true">
+        <div className="track"><i style={{ width: pct(t.calories, t.calorieTarget) }} /></div>
+        {targets ? (
+          <div className="tbar-grid">
+            {t.macros.map((m) => (
+              <div key={m.key}>
+                <span><i className="dot" style={{ background: m.color }} />{m.label} <b>{m.amount}</b> / {m.max} g</span>
+                <div className="track thin"><i style={{ width: pct(m.amount, m.max), background: m.color }} /></div>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <div className="tbar-macros">
+            {t.macros.slice(0, 3).map((m) => (
+              <span key={m.key}>
+                <i className="dot" style={{ background: m.color }} />
+                {m.label} <b>{m.amount}g</b>
+              </span>
+            ))}
+          </div>
+        )}
+      </button>
+    </div>
+  );
+}
+
+// With a pending entry the sheet previews totals including it and asks for confirmation.
+export function TodaySheet({ items, goal, targets, pending: estimate, onConfirm, onRemove, onClose, onEditGoal }) {
+  const [grams, setGrams] = useState(estimate?.grams ?? 0);
+  const valid = grams > 0 && grams <= 5000;
+  const pending = estimate && withGrams(estimate, valid ? grams : estimate.grams);
+  const step = (delta) => setGrams((g) => Math.min(5000, Math.max(5, Math.round((Number(g) || 0) + delta))));
+  const shown = pending ? [...items, pending] : items;
+  const t = totals(shown, targets);
+  const protein = t.macros.find((m) => m.key === 'protein');
+
+  useSheet(onClose);
 
   return (
     <>
@@ -55,10 +88,11 @@ export function TodaySheet({ items, pending: estimate, onConfirm, onRemove, onCl
           </div>
           <div className="sheet-kcal">
             <b>{t.calories.toLocaleString()}</b>
-            <span className="sub"> / {CALORIE_TARGET.toLocaleString()} kcal</span>
+            <span className="sub"> / {t.calorieTarget.toLocaleString()} kcal</span>
           </div>
         </div>
-        <div className="track"><i style={{ width: pct(t.calories, CALORIE_TARGET) }} /></div>
+        {!pending && <div className="sheet-goal"><GoalChip goal={goal} onClick={onEditGoal} /></div>}
+        <div className="track"><i style={{ width: pct(t.calories, t.calorieTarget) }} /></div>
 
         {t.macros.map((m) => (
           <div key={m.key} className="sheet-row">
@@ -67,6 +101,8 @@ export function TodaySheet({ items, pending: estimate, onConfirm, onRemove, onCl
             <span>{m.amount} / {m.max} g</span>
           </div>
         ))}
+
+        {targets && shown.length > 0 && <p className="goal-tip">{proteinTip(protein.max - protein.amount)}</p>}
 
         {t.micros.length > 0 && (
           <div className="sheet-micros">

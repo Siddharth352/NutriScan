@@ -52,11 +52,13 @@ export function withGrams(entry, grams) {
   return { ...entry, grams, amounts: scale(entry.amounts), dv: scale(entry.dv) };
 }
 
-export function totals(items) {
+// Goal targets, when set, replace the generic daily maxima.
+export function totals(items, targets) {
   const sum = (field, key) => items.reduce((acc, item) => acc + (item[field][key] ?? 0), 0);
   return {
     calories: Math.round(sum('amounts', 'calories')),
-    macros: TARGETS.map((t) => ({ ...t, amount: Math.round(sum('amounts', t.key)) })),
+    calorieTarget: targets?.calories ?? CALORIE_TARGET,
+    macros: TARGETS.map((t) => ({ ...t, max: targets?.[t.key] ?? t.max, amount: Math.round(sum('amounts', t.key)) })),
     micros: MICROS
       .map((key) => ({ key, pct: Math.round(sum('dv', key)) }))
       .filter((m) => m.pct > 0)
