@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { MICRO_LABELS, totals, withGrams } from '../today.js';
 import { GOALS, MAX_WEIGHT, MIN_WEIGHT, clampWeight, goalByKey } from '../goals.js';
 
@@ -14,6 +14,56 @@ export function useSheet(onClose) {
       document.body.style.overflow = '';
     };
   }, [onClose]);
+}
+
+// Native listeners so touchmove can preventDefault and stop the page from overscrolling mid-drag.
+function useDragToClose(ref, onClose) {
+  useEffect(() => {
+    const sheet = ref.current;
+    let startY = null;
+    let startTime = 0;
+    let dy = 0;
+
+    const onStart = (e) => {
+      startY = sheet.scrollTop <= 0 ? e.touches[0].clientY : null;
+      startTime = Date.now();
+      dy = 0;
+    };
+    const onMove = (e) => {
+      if (startY === null) return;
+      dy = e.touches[0].clientY - startY;
+      if (dy <= 0) {
+        sheet.style.transform = '';
+        return;
+      }
+      e.preventDefault();
+      sheet.style.transition = 'none';
+      sheet.style.transform = `translateY(${dy}px)`;
+    };
+    const onEnd = () => {
+      if (startY === null) return;
+      startY = null;
+      const fast = dy > 40 && dy / Math.max(1, Date.now() - startTime) > 0.5;
+      sheet.style.transition = 'transform 0.2s ease-out';
+      if (dy > sheet.offsetHeight * 0.25 || fast) {
+        sheet.style.transform = 'translateY(100%)';
+        setTimeout(onClose, 180);
+      } else {
+        sheet.style.transform = '';
+      }
+    };
+
+    sheet.addEventListener('touchstart', onStart, { passive: true });
+    sheet.addEventListener('touchmove', onMove, { passive: false });
+    sheet.addEventListener('touchend', onEnd);
+    sheet.addEventListener('touchcancel', onEnd);
+    return () => {
+      sheet.removeEventListener('touchstart', onStart);
+      sheet.removeEventListener('touchmove', onMove);
+      sheet.removeEventListener('touchend', onEnd);
+      sheet.removeEventListener('touchcancel', onEnd);
+    };
+  }, [ref, onClose]);
 }
 
 function GoalChip({ goal, onClick }) {
@@ -109,12 +159,14 @@ export function TodaySheet({ items, goal, targets, pending: estimate, onConfirm,
   const shown = pending ? [...items, pending] : items;
   const t = totals(shown, targets);
 
+  const sheetRef = useRef(null);
   useSheet(onClose);
+  useDragToClose(sheetRef, onClose);
 
   return (
     <>
       <div className="sheet-dim" onClick={onClose} />
-      <div className="sheet" role="dialog" aria-modal="true" aria-label="Today's intake">
+      <div ref={sheetRef} className="sheet" role="dialog" aria-modal="true" aria-label="Today's intake">
         <div className="sheet-grab" />
         <div className="sheet-head">
           <div>
