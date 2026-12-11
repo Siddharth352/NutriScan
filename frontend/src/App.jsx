@@ -33,7 +33,7 @@ export default function App() {
   function confirmAdd(entry) {
     today.add(entry);
     setAddedResult(meal);
-    closeSheet();
+    setPending(null);
   }
 
   async function analyze(source) {

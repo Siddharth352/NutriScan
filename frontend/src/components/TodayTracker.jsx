@@ -122,7 +122,7 @@ export function TodaySheet({ items, goal, targets, pending: estimate, onConfirm,
             <div className="sub">{shown.length} {shown.length === 1 ? 'item' : 'items'}</div>
           </div>
         </div>
-        {!pending && <GoalPicker goal={goal} onChange={onGoalChange} />}
+        <GoalPicker goal={goal} onChange={onGoalChange} />
         <div className="goal-kcal">
           <span><b>{t.calories.toLocaleString()}</b> / {t.calorieTarget.toLocaleString()} kcal</span>
           <span>
