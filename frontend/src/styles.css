@@ -242,26 +242,16 @@ footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 24p
   flex-shrink: 0; padding: 5px 11px; border: 0; border-radius: 999px; background: #eef2ff; color: #4f46e5 !important;
   font-size: 0.8rem; font-weight: 700; white-space: nowrap;
 }
-.goal-chip.empty { background: #fff; border: 1.5px dashed #c7d2fe; }
-.sheet-goal { margin: -4px 0 10px; }
+.goal-kcal { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 6px; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
+.goal-kcal b { font-size: 1.35rem; font-weight: 800; color: var(--text); }
+.goal-weight { margin: 12px 0 10px; }
 .goal-tip { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: #f8fafc; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
-.goal-sheet h3 { font-size: 1.35rem; }
-.goal-weight { margin: 16px 0 12px; }
-.goal-weight b { font-size: 1rem; }
 .goal-weight .stepper input { width: 46px; font-size: 1.4rem; font-weight: 800; }
 .goal-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: #f1f5f9; }
 .goal-tabs button { display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: nowrap; padding: 8px 4px; border: 0; border-radius: 12px; background: none; color: var(--muted); font-size: 0.85rem; font-weight: 700; }
 .goal-tabs button span { font-size: 1.15rem; }
 .goal-tabs button.on { background: #fff; color: var(--text); box-shadow: 0 2px 6px rgba(30, 42, 74, 0.08); }
-.goal-kcal { margin: 16px 0 10px; color: var(--muted); font-weight: 600; }
-.goal-kcal b { font-size: 2rem; font-weight: 800; color: var(--text); margin-right: 4px; }
-.goal-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.goal-card { display: flex; flex-direction: column; gap: 2px; padding: 12px 14px; border-radius: 16px; border: 1px solid var(--border); }
-.goal-card span { color: var(--muted); font-size: 0.85rem; font-weight: 700; }
-.goal-card b { font-size: 1.5rem; font-weight: 800; }
-.goal-card b small { font-size: 0.9rem; color: var(--muted); }
-.goal-card > small { color: var(--muted); font-size: 0.75rem; font-weight: 600; }
-.goal-error { margin: 12px 0 0; color: var(--danger); font-size: 0.85rem; font-weight: 600; }
+.goal-error { margin: -4px 0 10px; color: var(--danger); font-size: 0.85rem; font-weight: 600; }
 .tbar-macros { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; font-size: 0.82rem; color: var(--muted); font-weight: 600; }
 .tbar-macros b { color: var(--text); }
 

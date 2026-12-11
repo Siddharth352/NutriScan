@@ -34,9 +34,9 @@ function load() {
       return { goal: saved.goal, weight: clampWeight(saved.weight) };
     }
   } catch {
-    // Corrupt or unavailable storage means no goal has been set.
+    // Corrupt or unavailable storage falls back to the default goal.
   }
-  return null;
+  return { goal: GOALS[0].key, weight: DEFAULT_WEIGHT };
 }
 
 export function useGoal() {
@@ -52,7 +52,7 @@ export function useGoal() {
     setGoal(value);
   }, []);
 
-  return { goal, targets: goal && computeTargets(goal.weight, goal.goal), save };
+  return { goal, targets: computeTargets(goal.weight, goal.goal), save };
 }
 
 // Suggests everyday foods that would cover the remaining protein.

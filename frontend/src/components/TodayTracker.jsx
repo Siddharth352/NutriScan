@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MICRO_LABELS, totals, withGrams } from '../today.js';
-import { goalByKey, proteinTip } from '../goals.js';
+import { GOALS, MAX_WEIGHT, MIN_WEIGHT, clampWeight, goalByKey, proteinTip } from '../goals.js';
 
 const pct = (value, max) => `${Math.min(100, (value / max) * 100)}%`;
 
@@ -16,19 +16,66 @@ export function useSheet(onClose) {
   }, [onClose]);
 }
 
-export function GoalChip({ goal, onClick }) {
-  if (!goal) {
-    return <button className="goal-chip empty" onClick={onClick}>🎯 Set your goal</button>;
-  }
+function GoalChip({ goal, onClick }) {
   const g = goalByKey(goal.goal);
   return (
-    <button className="goal-chip" onClick={onClick} aria-label={`Goal: ${g.label}, ${goal.weight} kg. Edit`}>
-      {g.emoji} {g.label} · {goal.weight} kg <span aria-hidden="true">✎</span>
+    <button className="goal-chip" onClick={onClick} aria-label={`Goal: ${g.label}, ${goal.weight} kg. Change`}>
+      {g.emoji} {g.label} · {goal.weight} kg
     </button>
   );
 }
 
-export function TodayBar({ items, goal, targets, onOpen, onEditGoal }) {
+function GoalPicker({ goal, onChange }) {
+  const [draft, setDraft] = useState(goal.weight);
+  const setWeight = (value) => {
+    setDraft(value);
+    if (value !== '' && value >= MIN_WEIGHT && value <= MAX_WEIGHT) onChange({ ...goal, weight: clampWeight(value) });
+  };
+  const step = (delta) => setWeight(clampWeight((Number(draft) || goal.weight) + delta));
+  const invalid = draft === '' || draft < MIN_WEIGHT || draft > MAX_WEIGHT;
+
+  return (
+    <>
+      <div className="sheet-weight goal-weight">
+        <b>Your weight</b>
+        <div className="stepper">
+          <button onClick={() => step(-1)} aria-label="Decrease body weight by 1 kg">−</button>
+          <label>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={MIN_WEIGHT}
+              max={MAX_WEIGHT}
+              value={draft}
+              onChange={(e) => setWeight(e.target.value === '' ? '' : Number(e.target.value))}
+              onBlur={() => invalid && setDraft(goal.weight)}
+              aria-label="Body weight in kilograms"
+            />
+            kg
+          </label>
+          <button onClick={() => step(1)} aria-label="Increase body weight by 1 kg">+</button>
+        </div>
+      </div>
+      {invalid && <p className="goal-error">Enter a weight between {MIN_WEIGHT} and {MAX_WEIGHT} kg.</p>}
+      <div className="goal-tabs" role="tablist" aria-label="Goal">
+        {GOALS.map((option) => (
+          <button
+            key={option.key}
+            role="tab"
+            aria-selected={option.key === goal.goal}
+            className={option.key === goal.goal ? 'on' : ''}
+            onClick={() => onChange({ ...goal, goal: option.key })}
+          >
+            <span aria-hidden="true">{option.emoji}</span>
+            {option.label}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
+export function TodayBar({ items, goal, targets, onOpen }) {
   const t = totals(items, targets);
   return (
     <div className="tbar">
@@ -36,36 +83,25 @@ export function TodayBar({ items, goal, targets, onOpen, onEditGoal }) {
         <button className="tbar-title" onClick={onOpen} aria-label="Open today's intake">
           Today · {t.calories.toLocaleString()} <small>/ {t.calorieTarget.toLocaleString()} kcal</small>
         </button>
-        <GoalChip goal={goal} onClick={onEditGoal} />
+        <GoalChip goal={goal} onClick={onOpen} />
       </div>
       <button className="tbar-body" onClick={onOpen} tabIndex={-1} aria-hidden="true">
         <div className="track"><i style={{ width: pct(t.calories, t.calorieTarget) }} /></div>
-        {targets ? (
-          <div className="tbar-grid">
-            {t.macros.map((m) => (
-              <div key={m.key}>
-                <span><i className="dot" style={{ background: m.color }} />{m.label} <b>{m.amount}</b> / {m.max} g</span>
-                <div className="track thin"><i style={{ width: pct(m.amount, m.max), background: m.color }} /></div>
-              </div>
-            ))}
-          </div>
-        ) : (
-          <div className="tbar-macros">
-            {t.macros.slice(0, 3).map((m) => (
-              <span key={m.key}>
-                <i className="dot" style={{ background: m.color }} />
-                {m.label} <b>{m.amount}g</b>
-              </span>
-            ))}
-          </div>
-        )}
+        <div className="tbar-grid">
+          {t.macros.map((m) => (
+            <div key={m.key}>
+              <span><i className="dot" style={{ background: m.color }} />{m.label} <b>{m.amount}</b> / {m.max} g</span>
+              <div className="track thin"><i style={{ width: pct(m.amount, m.max), background: m.color }} /></div>
+            </div>
+          ))}
+        </div>
       </button>
     </div>
   );
 }
 
 // With a pending entry the sheet previews totals including it and asks for confirmation.
-export function TodaySheet({ items, goal, targets, pending: estimate, onConfirm, onRemove, onClose, onEditGoal }) {
+export function TodaySheet({ items, goal, targets, pending: estimate, onConfirm, onRemove, onClose, onGoalChange }) {
   const [grams, setGrams] = useState(estimate?.grams ?? 0);
   const valid = grams > 0 && grams <= 5000;
   const pending = estimate && withGrams(estimate, valid ? grams : estimate.grams);
@@ -88,10 +124,18 @@ export function TodaySheet({ items, goal, targets, pending: estimate, onConfirm,
           </div>
           <div className="sheet-kcal">
             <b>{t.calories.toLocaleString()}</b>
-            <span className="sub"> / {t.calorieTarget.toLocaleString()} kcal</span>
+            <span className="sub"> kcal</span>
           </div>
         </div>
-        {!pending && <div className="sheet-goal"><GoalChip goal={goal} onClick={onEditGoal} /></div>}
+        {!pending && <GoalPicker goal={goal} onChange={onGoalChange} />}
+        <div className="goal-kcal">
+          <span><b>{t.calories.toLocaleString()}</b> / {t.calorieTarget.toLocaleString()} kcal</span>
+          <span>
+            {t.calories <= t.calorieTarget
+              ? `${(t.calorieTarget - t.calories).toLocaleString()} kcal left`
+              : `${(t.calories - t.calorieTarget).toLocaleString()} kcal over`}
+          </span>
+        </div>
         <div className="track"><i style={{ width: pct(t.calories, t.calorieTarget) }} /></div>
 
         {t.macros.map((m) => (
@@ -102,7 +146,7 @@ export function TodaySheet({ items, goal, targets, pending: estimate, onConfirm,
           </div>
         ))}
 
-        {targets && shown.length > 0 && <p className="goal-tip">{proteinTip(protein.max - protein.amount)}</p>}
+        {shown.length > 0 && <p className="goal-tip">{proteinTip(protein.max - protein.amount)}</p>}
 
         {t.micros.length > 0 && (
           <div className="sheet-micros">
