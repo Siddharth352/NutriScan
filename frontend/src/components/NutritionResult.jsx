@@ -104,12 +104,6 @@ const QUICK_PICKS = [
   { icon: '🍌', label: 'Banana', query: '1 medium banana' },
 ];
 
-const SWAP_GOALS = [
-  { key: 'protein', goal: 'More protein', icon: '💪' },
-  { key: 'fiber', goal: 'More fibre', icon: '🌾' },
-  { key: 'vitamins', goal: 'More vitamins', icon: '🍊' },
-];
-
 const RING_COLORS = ['#3b82f6', '#7c3aed', '#f97316'];
 const RADIUS = 70;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS;
@@ -242,9 +236,6 @@ export default function NutritionResult({
   const byKey = Object.fromEntries(nutrients.map((n) => [n.key, n]));
   const highest = nutrients.find((n) => n.label === result.dominantMacro);
   const macros = macroBreakdown(byKey);
-  const swaps = SWAP_GOALS
-    .map((g) => ({ ...g, text: result.healthierSwaps?.[g.key]?.trim() }))
-    .filter((g) => g.text);
   const alsoRich = result.richestIn.filter((n) => n.label !== result.dominantMacro).map((n) => n.label);
 
   return (
@@ -341,24 +332,6 @@ export default function NutritionResult({
         </div>
       )}
 
-      {swaps.length > 0 && (
-        <div className="swap">
-          <small>Healthier swaps</small>
-          <ul>
-            {swaps.map((s) => (
-              <li key={s.key}>
-                <span className="swap-icon" aria-hidden="true">{s.icon}</span>
-                <div>
-                  <span className="goal">{s.goal}</span>
-                  <strong>{s.text}</strong>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-
-      {result.healthTip && <p className="tip">{result.healthTip}</p>}
 
       <details className="more">
         <summary>All nutrients</summary>

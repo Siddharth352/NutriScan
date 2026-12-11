@@ -55,10 +55,3 @@ export function useGoal() {
   return { goal, targets: computeTargets(goal.weight, goal.goal), save };
 }
 
-// Suggests everyday foods that would cover the remaining protein.
-export function proteinTip(remaining) {
-  if (remaining <= 0) return '✅ Protein target reached for today.';
-  const scoops = Math.max(1, Math.round(remaining / 24));
-  const paneer = Math.max(50, Math.round(((remaining / 18) * 100) / 50) * 50);
-  return `💡 ${remaining} g protein to go — about ${scoops} ${scoops === 1 ? 'scoop' : 'scoops'} of whey or ${paneer} g paneer.`;
-}

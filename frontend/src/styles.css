@@ -199,19 +199,6 @@ footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 24p
 .burn-row b { display: block; font-size: 1rem; color: var(--text); white-space: nowrap; }
 .burn small.burn-note { color: var(--muted); font-weight: 500; font-size: 0.75rem; margin-top: 8px; }
 
-.swap {
-  display: flex; align-items: center; gap: 14px; margin-top: 12px; padding: 16px 18px; border-radius: 20px;
-  background: linear-gradient(135deg, #ede9fe, #e0f2fe);
-}
-.swap { display: block; }
-.swap small { display: block; color: #6d28d9; font-weight: 600; margin-bottom: 6px; }
-.swap ul { list-style: none; padding: 0; margin: 0; }
-.swap li { display: flex; align-items: center; gap: 12px; padding: 6px 0; }
-.swap li + li { border-top: 1px solid rgba(109, 40, 217, 0.12); }
-.swap .swap-icon { font-size: 1.4rem; }
-.swap .goal { display: block; color: var(--muted); font-size: 0.8rem; font-weight: 600; }
-.swap strong { font-size: 1rem; }
-
 .tip { margin-top: 14px; color: var(--muted); font-size: 0.9rem; text-align: center; }
 .more { margin-top: 16px; }
 .more summary { cursor: pointer; color: var(--indigo); font-weight: 600; padding: 6px 0; }
@@ -245,8 +232,8 @@ footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 24p
 .goal-kcal { display: flex; justify-content: space-between; align-items: baseline; margin: 14px 0 6px; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 .goal-kcal b { font-size: 1.35rem; font-weight: 800; color: var(--text); }
 .goal-weight { margin: 12px 0 10px; }
-.goal-tip { margin: 14px 0 0; padding: 10px 12px; border-radius: 12px; background: #f8fafc; color: var(--muted); font-size: 0.85rem; font-weight: 600; }
-.goal-weight .stepper input { width: 46px; font-size: 1.4rem; font-weight: 800; }
+.goal-weight .stepper label { gap: 4px; }
+.goal-weight .stepper input { width: 3.2ch; padding: 0; font-size: 1.4rem; font-weight: 800; }
 .goal-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 4px; border-radius: 16px; background: #f1f5f9; }
 .goal-tabs button { display: flex; flex-direction: column; align-items: center; gap: 2px; white-space: nowrap; padding: 8px 4px; border: 0; border-radius: 12px; background: none; color: var(--muted); font-size: 0.85rem; font-weight: 700; }
 .goal-tabs button span { font-size: 1.15rem; }
@@ -274,7 +261,6 @@ footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 24p
 .sheet h3 { margin: 0; font-size: 1.15rem; }
 .sheet .sub { color: var(--muted); font-size: 0.85rem; font-weight: 600; }
 .sheet-head { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 10px; }
-.sheet-kcal b { font-size: 1.5rem; }
 .sheet-row { display: grid; grid-template-columns: 70px 1fr 86px; align-items: center; gap: 10px; margin-top: 11px; font-size: 0.88rem; font-weight: 600; }
 .sheet-row .track { height: 7px; }
 .sheet-row span:last-child { text-align: right; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -294,7 +280,6 @@ footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin: 24p
   margin-top: 20px; padding: 15px 20px; border-radius: 999px; border: 1px solid var(--border);
   background: #fff; color: var(--text); font-weight: 700; font-size: 1rem; font-family: inherit;
 }
-.sheet-note { margin: 12px 0 0; text-align: center; color: var(--muted); font-size: 0.75rem; }
 
 .sheet-weight { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 14px; padding: 12px 14px; border-radius: 16px; background: #f8fafc; border: 1px solid #e2e8f0; }
 .sheet-weight b { display: block; font-size: 14px; color: #0f172a; }

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { MICRO_LABELS, totals, withGrams } from '../today.js';
-import { GOALS, MAX_WEIGHT, MIN_WEIGHT, clampWeight, goalByKey, proteinTip } from '../goals.js';
+import { GOALS, MAX_WEIGHT, MIN_WEIGHT, clampWeight, goalByKey } from '../goals.js';
 
 const pct = (value, max) => `${Math.min(100, (value / max) * 100)}%`;
 
@@ -108,7 +108,6 @@ export function TodaySheet({ items, goal, targets, pending: estimate, onConfirm,
   const step = (delta) => setGrams((g) => Math.min(5000, Math.max(5, Math.round((Number(g) || 0) + delta))));
   const shown = pending ? [...items, pending] : items;
   const t = totals(shown, targets);
-  const protein = t.macros.find((m) => m.key === 'protein');
 
   useSheet(onClose);
 
@@ -121,10 +120,6 @@ export function TodaySheet({ items, goal, targets, pending: estimate, onConfirm,
           <div>
             <h3>Today</h3>
             <div className="sub">{shown.length} {shown.length === 1 ? 'item' : 'items'}</div>
-          </div>
-          <div className="sheet-kcal">
-            <b>{t.calories.toLocaleString()}</b>
-            <span className="sub"> kcal</span>
           </div>
         </div>
         {!pending && <GoalPicker goal={goal} onChange={onGoalChange} />}
@@ -145,8 +140,6 @@ export function TodaySheet({ items, goal, targets, pending: estimate, onConfirm,
             <span>{m.amount} / {m.max} g</span>
           </div>
         ))}
-
-        {shown.length > 0 && <p className="goal-tip">{proteinTip(protein.max - protein.amount)}</p>}
 
         {t.micros.length > 0 && (
           <div className="sheet-micros">
@@ -214,7 +207,6 @@ export function TodaySheet({ items, goal, targets, pending: estimate, onConfirm,
         ) : (
           <button className="primary" onClick={onClose}>Done</button>
         )}
-        <p className="sheet-note">Saved on this device only · resets at midnight</p>
       </div>
     </>
   );
